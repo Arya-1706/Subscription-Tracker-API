@@ -1,17 +1,14 @@
 import express from 'express';
 import cookieParser from 'cookie-parser';
-
 import {PORT} from './config/env.js';
-
-
-import userRouter from './Routes/user.routes.js';
-import authRouter from './Routes/auth.routes.js';
-import subscriptionRouter from './Routes/subscription.routes.js';
-import connectToDataBase from './Database/mongodb.js';
+import userRouter from './routes/user.routes.js';
+import authRouter from './routes/auth.routes.js';
+import subscriptionRouter from './routes/subscription.routes.js';
+import connectToDataBase from './database/mongodb.js';
 import errorMiddleware from './middlewares/error.middleware.js';
 import arcjet from './config/arcjet.js';
 import arcjetMiddleware from './middlewares/arcjet.middleware.js';
-import workflowRouter from './Routes/workflow.routes.js';
+import workflowRouter from './routes/workflow.routes.js';
 
 const app = express();
 
