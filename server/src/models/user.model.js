@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 
 const userSchema = new mongoose.Schema({
-    name:{ 
-        type: String, 
+    name: {
+        type: String,
         required: [true, 'User Name is required'],
         trim: true,
         minlength: 2,
@@ -13,15 +13,29 @@ const userSchema = new mongoose.Schema({
         required: [true, 'User Email is required'],
         unique: true,
         trim: true,
-        lowercase: true,    
-        match: [/\S+@\S+\.\S+/, 'Please use a valid email address.']
+        lowercase: true,
+        match: [/\S+@\S+\.\S+/, 'Please use a valid email address.'],
     },
     password: {
         type: String,
         required: [true, 'User Password is required'],
         minlength: 6,
-    },    
-}, { timestamps: true });
+        select: false,
+    },
+}, {
+    timestamps: true,
+    toJSON: {
+        transform: (doc, ret) => {
+            ret.id = ret._id.toString();
+
+            delete ret._id;
+            delete ret.__v;
+            delete ret.password;
+
+            return ret;
+        },
+    },
+});
 
 const User = mongoose.model('User', userSchema);
 

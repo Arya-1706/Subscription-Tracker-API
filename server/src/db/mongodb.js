@@ -1,24 +1,39 @@
 import mongoose from 'mongoose';
 import dns from 'node:dns';
-import { DB_URI, NODE_ENV, DNS_SERVERS } from '../config/env.js';
+import { env } from '../config/env.js';
 
-// Configure custom DNS servers when provided
-if (NODE_ENV !== 'production' && DNS_SERVERS) {
+// Preserve custom DNS configuration for development.
+if (env.NODE_ENV !== 'production' && env.DNS_SERVERS) {
     dns.setServers(
-        DNS_SERVERS.split(',').map(server => server.trim())
+        env.DNS_SERVERS.split(',').map(server => server.trim())
     );
 }
-if( !DB_URI) {
-    throw new Error('Please define MONGODB_URI in environment variable inside .env.<development/production>.local');
-}
- const connectToDataBase = async () => {
+
+// Reuse the connection across serverless invocations.
+let cached = globalThis._mongoose ||
+    (globalThis._mongoose = {
+        conn: null,
+        promise: null,
+    });
+
+export async function connectDB() {
+    if (cached.conn) {
+        return cached.conn;
+    }
+
+    cached.promise ||= mongoose.connect(env.DB_URI, {
+        bufferCommands: false,
+    });
+
     try {
-        await mongoose.connect(DB_URI);
-        console.log(`Connected to DB  in ${NODE_ENV} mode`);
+        cached.conn = await cached.promise;
+        console.log(`Connected to DB in ${env.NODE_ENV} mode`);
+        return cached.conn;
     } catch (error) {
-        console.error('Error connecting to MongoDB:', error);
-        process.exit(1);
+        cached.promise = null;
+        throw error;
     }
 }
 
-export default connectToDataBase;
+// Preserve compatibility with the existing index.js import.
+export default connectDB;

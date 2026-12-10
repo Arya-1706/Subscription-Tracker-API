@@ -1,41 +1,49 @@
-const middleware = (err, req, res, next) => {
-   try {
-     let error = { ...err };
-     error.message = err.message;
-     console.error(err);
 
-      // mongoose bad ObjectId error
-        if (err.name === 'CastError') {
-            const message = `Resource not found`;
+const errorMiddleware = (err, req, res, next) => {
+    console.error(err);
 
-            error = new Error(message);
-            error.statusCode = 404;
-        }       
+    let statusCode = err.statusCode || 500;
+    let message = err.message || 'Internal Server Error';
 
-        // mongoose duplicate key error
-        if (err.code === 11000) {
-            const message = 'Duplicate field value entered';    
+    // Mongoose invalid ObjectId
+    if (err.name === 'CastError') {
+        statusCode = 404;
+        message = 'Resource not found';
+    }
 
-            error = new Error(message);
-            error.statusCode = 400;
-        }
+    // Mongoose duplicate key
+    if (err.code === 11000) {
+        statusCode = 400;
+        message = 'Duplicate field value entered';
+    }
 
-        // mongoose validation error
-        if (err.name === 'ValidationError') {
-            const message = Object.values(err.errors).map(val => val.message);  
-            
-            error = new Error(message.join(', '));
-            error.statusCode = 400;
-        }
+    // Mongoose validation error
+    if (err.name === 'ValidationError') {
+        statusCode = 400;
+        message = Object.values(err.errors)
+            .map(error => error.message)
+            .join(', ');
+    }
 
-        res.status(error.statusCode || 500).json({
-            success: false,
-            error: error.message || 'Server Error'
-        });
+    // Invalid JSON request body
+    if (
+        err instanceof SyntaxError &&
+        err.status === 400 &&
+        'body' in err
+    ) {
+        statusCode = 400;
+        message = 'Invalid JSON request body';
+    }
 
-    } catch (error) {
-      next(error);
-    };
+    // Hide internal error details in production
+    if (statusCode >= 500 && process.env.NODE_ENV === 'production') {
+        message = 'Internal Server Error';
+    }
+
+    res.status(statusCode).json({
+        success: false,
+        error: message,
+    });
 };
 
-export default middleware;
+export default errorMiddleware;

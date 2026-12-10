@@ -1,31 +1,13 @@
-import {
-    getUsersService,
-    getUserService
-} from '../services/user.service.js';
-
-export const getUsers = async (req, res, next) => {
-    try {
-        const users = await getUsersService();
-
-        res.status(200).json({
-            success: true,
-            data: users
-        });
-
-    } catch (error) {
-        next(error);
-    }
-};
+import { getUserService } from '../services/user.service.js';
 
 export const getUser = async (req, res, next) => {
     try {
-        const user = await getUserService(req.params.id);
+        const user = await getUserService(req.user._id);
 
         res.status(200).json({
             success: true,
-            data: user
+            data: user,
         });
-
     } catch (error) {
         next(error);
     }

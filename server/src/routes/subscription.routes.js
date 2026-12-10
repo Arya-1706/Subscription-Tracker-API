@@ -3,35 +3,48 @@ import authorize from '../middlewares/auth.middleware.js';
 import {
 
     createSubscription,
-    getUserSubscriptions
+    getUserSubscriptions,
+    getUpcomingRenewals,
+    getSubscriptionSummary,
+    getSubscriptionById,
+    updateSubscription,
+    cancelSubscription
 
     } from '../controllers/subscription.controller.js';
-
+import validate from '../middlewares/validate.middleware.js';
+import { 
+    createSubscriptionSchema,
+    updateSubscriptionSchema
+} from '../validations/subscription.validation.js';
 
 const subscriptionRouter = Router();
 
-subscriptionRouter.get('/', (req, res) => res.send({ 'title': 'Get All Subscriptions' }));
+subscriptionRouter.get('/', authorize, getUserSubscriptions);
+
+subscriptionRouter.get('/upcoming-renewals', authorize, getUpcomingRenewals);
+
+subscriptionRouter.get('/summary', authorize, getSubscriptionSummary);
+
+subscriptionRouter.get('/:id', authorize, getSubscriptionById);
 
 
-subscriptionRouter.get('/:id', (req, res) => res.send({ 'title': 'Get Subscription by ID' }));
+subscriptionRouter.post(
+    '/',
+    authorize,
+    validate(createSubscriptionSchema), createSubscription
+);
+
+subscriptionRouter.put(
+    '/:id',
+    authorize,
+    validate(updateSubscriptionSchema),
+    updateSubscription
+);
 
 
-subscriptionRouter.post('/', authorize, createSubscription);
+subscriptionRouter.delete('/:id', authorize, (req, res) => res.send({ 'title': 'Delete Subscription' }));
 
-
-subscriptionRouter.put('/:id', (req, res) => res.send({ 'title': 'Update Subscription' }));
-
-
-subscriptionRouter.delete('/:id', (req, res) => res.send({ 'title': 'Delete Subscription' }));
-
-
-subscriptionRouter.get('/users/:id',authorize,  getUserSubscriptions);
-
-
-subscriptionRouter.put('/:id/cancel', (req, res) => res.send({ 'title': 'Cancel Subscription' }));
-
-
-subscriptionRouter.get('/upcoming-renewals', (req, res) => res.send({ 'title': 'Get All Upcoming Renewals' }));
+subscriptionRouter.put('/:id/cancel', authorize, cancelSubscription);
 
 export default subscriptionRouter;
 

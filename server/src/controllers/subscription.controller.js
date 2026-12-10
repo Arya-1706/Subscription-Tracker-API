@@ -1,6 +1,11 @@
 import {
     createSubscriptionService,
-    getUserSubscriptionsService
+    getUserSubscriptionsService,
+    getUpcomingRenewalsService,
+    getSubscriptionSummaryService,
+    getSubscriptionByIdService,
+    updateSubscriptionService,
+    cancelSubscriptionService
 } from '../services/subscription.service.js';
 
 export const createSubscription = async (req, res, next) => {
@@ -20,26 +25,106 @@ export const createSubscription = async (req, res, next) => {
     }
 };
 
+
 export const getUserSubscriptions = async (req, res, next) => {
     try {
-        // Verify subscription ownership
-        if (req.user.id !== req.params.id) {
-            const error = new Error(
-                'You are not the owner of this subscription'
-            );
-            error.status = 401;
-            throw error;
-        }
-
         const subscriptions = await getUserSubscriptionsService(
-            req.params.id
+            req.user._id,
+            {
+                status: req.query.status,
+                category: req.query.category,
+            }
         );
 
         res.status(200).json({
             success: true,
-            data: subscriptions
+            data: subscriptions,
         });
+    } catch (error) {
+        next(error);
+    }
+};
 
+
+export const getUpcomingRenewals = async (req, res, next) => {
+    try {
+        const days = Number(req.query.days) || 30;
+
+        const subscriptions = await getUpcomingRenewalsService(
+            req.user._id,
+            days
+        );
+
+        res.status(200).json({
+            success: true,
+            data: subscriptions,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+export const getSubscriptionSummary = async (req, res, next) => {
+    try {
+        const summary = await getSubscriptionSummaryService(req.user._id);
+
+        res.status(200).json({
+            success: true,
+            data: summary,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+export const getSubscriptionById = async (req, res, next) => {
+    try {
+        const subscription = await getSubscriptionByIdService(
+            req.params.id,
+            req.user._id
+        );
+
+        res.status(200).json({
+            success: true,
+            data: subscription,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+export const updateSubscription = async (req, res, next) => {
+    try {
+        const updatedSubscription = await updateSubscriptionService(
+            req.params.id,
+            req.user._id,
+            req.body
+        );
+
+        res.status(200).json({
+            success: true,
+            data: updatedSubscription,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+export const cancelSubscription = async (req, res, next) => {
+    try {
+        const subscription = await cancelSubscriptionService(
+            req.params.id,
+            req.user._id
+        );
+
+        res.status(200).json({
+            success: true,
+            data: subscription,
+        });
     } catch (error) {
         next(error);
     }
