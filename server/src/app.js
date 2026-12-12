@@ -12,23 +12,16 @@ import subscriptionRouter from './routes/subscription.routes.js';
 import workflowRouter from './routes/workflow.routes.js';
 
 import errorMiddleware from './middlewares/error.middleware.js';
-import arcjetMiddleware from './middlewares/arcjet.middleware.js';
+import { globalLimiter } from './middlewares/rate-limit.middleware.js';
+import sanitize from './middlewares/sanitize.middleware.js';
 
 const app = express();
 
-// Trust Vercel's reverse proxy.
 app.set('trust proxy', 1);
 
-// Security headers.
 app.use(helmet());
 
-// CORS configuration.
-app.use(cors({
-    origin: env.CLIENT_URL,
-    credentials: true,
-}));
-
-// Connect to MongoDB on demand.
+// Connect to MongoDB.
 app.use(async (req, res, next) => {
     try {
         await connectDB();
@@ -43,19 +36,30 @@ app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
-// Arcjet protection.
-app.use(arcjetMiddleware);
+// Workflow endpoint: called directly by Upstash.
+app.use('/api/v1/workflows', workflowRouter);
 
-// Health check endpoint.
+// CORS for regular client requests.
+app.use(cors({
+    origin: env.CLIENT_URL,
+    credentials: true,
+}));
+
+// Rate limiting for regular API requests.
+app.use(globalLimiter);
+
+// Sanitize regular API request bodies.
+app.use(sanitize);
+
+// Health check.
 app.get('/api/v1/health', (req, res) => {
     res.status(200).json({ ok: true });
 });
 
-// API routes.
+// Regular API routes.
 app.use('/api/v1/users', userRouter);
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/subscriptions', subscriptionRouter);
-app.use('/api/v1/workflows', workflowRouter);
 
 // Root endpoint.
 app.get('/', (req, res) => {

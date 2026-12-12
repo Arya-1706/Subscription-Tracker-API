@@ -1,20 +1,22 @@
-import {Router} from 'express';
+import { Router } from 'express';
 import authorize from '../middlewares/auth.middleware.js';
-import {
 
+import {
     createSubscription,
     getUserSubscriptions,
     getUpcomingRenewals,
     getSubscriptionSummary,
     getSubscriptionById,
     updateSubscription,
-    cancelSubscription
+    cancelSubscription,
+    deleteSubscription,
+} from '../controllers/subscription.controller.js';
 
-    } from '../controllers/subscription.controller.js';
 import validate from '../middlewares/validate.middleware.js';
-import { 
+
+import {
     createSubscriptionSchema,
-    updateSubscriptionSchema
+    updateSubscriptionSchema,
 } from '../validations/subscription.validation.js';
 
 const subscriptionRouter = Router();
@@ -27,11 +29,11 @@ subscriptionRouter.get('/summary', authorize, getSubscriptionSummary);
 
 subscriptionRouter.get('/:id', authorize, getSubscriptionById);
 
-
 subscriptionRouter.post(
     '/',
     authorize,
-    validate(createSubscriptionSchema), createSubscription
+    validate(createSubscriptionSchema),
+    createSubscription
 );
 
 subscriptionRouter.put(
@@ -41,11 +43,8 @@ subscriptionRouter.put(
     updateSubscription
 );
 
-
-subscriptionRouter.delete('/:id', authorize, (req, res) => res.send({ 'title': 'Delete Subscription' }));
-
 subscriptionRouter.put('/:id/cancel', authorize, cancelSubscription);
 
+subscriptionRouter.delete('/:id', authorize, deleteSubscription);
+
 export default subscriptionRouter;
-
-

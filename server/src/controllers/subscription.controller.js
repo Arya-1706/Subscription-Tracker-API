@@ -5,7 +5,8 @@ import {
     getSubscriptionSummaryService,
     getSubscriptionByIdService,
     updateSubscriptionService,
-    cancelSubscriptionService
+    cancelSubscriptionService,
+    deleteSubscriptionService,
 } from '../services/subscription.service.js';
 
 export const createSubscription = async (req, res, next) => {
@@ -17,14 +18,12 @@ export const createSubscription = async (req, res, next) => {
 
         res.status(201).json({
             success: true,
-            data: subscription
+            data: subscription,
         });
-
     } catch (error) {
         next(error);
     }
 };
-
 
 export const getUserSubscriptions = async (req, res, next) => {
     try {
@@ -45,7 +44,6 @@ export const getUserSubscriptions = async (req, res, next) => {
     }
 };
 
-
 export const getUpcomingRenewals = async (req, res, next) => {
     try {
         const days = Number(req.query.days) || 30;
@@ -64,7 +62,6 @@ export const getUpcomingRenewals = async (req, res, next) => {
     }
 };
 
-
 export const getSubscriptionSummary = async (req, res, next) => {
     try {
         const summary = await getSubscriptionSummaryService(req.user._id);
@@ -77,7 +74,6 @@ export const getSubscriptionSummary = async (req, res, next) => {
         next(error);
     }
 };
-
 
 export const getSubscriptionById = async (req, res, next) => {
     try {
@@ -94,7 +90,6 @@ export const getSubscriptionById = async (req, res, next) => {
         next(error);
     }
 };
-
 
 export const updateSubscription = async (req, res, next) => {
     try {
@@ -113,7 +108,6 @@ export const updateSubscription = async (req, res, next) => {
     }
 };
 
-
 export const cancelSubscription = async (req, res, next) => {
     try {
         const subscription = await cancelSubscriptionService(
@@ -124,6 +118,22 @@ export const cancelSubscription = async (req, res, next) => {
         res.status(200).json({
             success: true,
             data: subscription,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export const deleteSubscription = async (req, res, next) => {
+    try {
+        await deleteSubscriptionService(
+            req.params.id,
+            req.user._id
+        );
+
+        res.status(200).json({
+            success: true,
+            message: 'Subscription deleted successfully',
         });
     } catch (error) {
         next(error);

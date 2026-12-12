@@ -1,8 +1,13 @@
 import dayjs from 'dayjs';
 
 import Subscription from '../models/subscription.model.js';
-import { workflowClient } from '../config/upstash.js';
-import { SERVER_URL } from '../config/env.js';
+
+import {
+    cancelReminderWorkflow,
+    startReminderWorkflow,
+    rescheduleReminderWorkflow,
+} from './workflow.service.js';
+
 
 // Calculate the next renewal date based on subscription frequency
 export const nextRenewalDate = (startDate, frequency) => {
@@ -22,10 +27,15 @@ export const nextRenewalDate = (startDate, frequency) => {
     return dayjs(startDate).add(1, unit).toDate();
 };
 
+
+// CREATE SUBSCRIPTION
 export const createSubscriptionService = async (subscriptionData, userId) => {
     const renewalDate =
         subscriptionData.renewalDate ||
-        nextRenewalDate(subscriptionData.startDate, subscriptionData.frequency);
+        nextRenewalDate(
+            subscriptionData.startDate,
+            subscriptionData.frequency
+        );
 
     const subscription = await Subscription.create({
         ...subscriptionData,
@@ -33,21 +43,19 @@ export const createSubscriptionService = async (subscriptionData, userId) => {
         user: userId,
     });
 
-    await workflowClient.trigger({
-        url: `${SERVER_URL}/api/v1/workflows/subscription/reminder`,
-        body: {
-            subscriptionId: subscription._id,
-        },
-        headers: {
-            'content-type': 'application/json',
-        },
-        retries: 0,
-    });
+    // Start reminder workflow after creating the subscription.
+    // Workflow failure should not undo subscription creation.
+    try {
+        await startReminderWorkflow(subscription);
+    } catch (error) {
+        console.error('Failed to schedule subscription reminders:', error);
+    }
 
     return subscription;
 };
 
 
+// GET USER SUBSCRIPTIONS
 export const getUserSubscriptionsService = async (userId, filters = {}) => {
     const query = { user: userId };
 
@@ -65,6 +73,7 @@ export const getUserSubscriptionsService = async (userId, filters = {}) => {
 };
 
 
+// GET UPCOMING RENEWALS
 export const getUpcomingRenewalsService = async (userId, days = 30) => {
     const today = dayjs().toDate();
     const upcomingDate = dayjs().add(days, 'day').toDate();
@@ -82,6 +91,7 @@ export const getUpcomingRenewalsService = async (userId, days = 30) => {
 };
 
 
+// GET SUBSCRIPTION SUMMARY
 export const getSubscriptionSummaryService = async (userId) => {
     const summary = await Subscription.aggregate([
         {
@@ -138,6 +148,7 @@ export const getSubscriptionSummaryService = async (userId) => {
 };
 
 
+// GET SUBSCRIPTION BY ID
 export const getSubscriptionByIdService = async (subscriptionId, userId) => {
     const subscription = await Subscription.findOne({
         _id: subscriptionId,
@@ -154,31 +165,33 @@ export const getSubscriptionByIdService = async (subscriptionId, userId) => {
 };
 
 
+// UPDATE SUBSCRIPTION
 export const updateSubscriptionService = async (
     subscriptionId,
     userId,
     updateData
 ) => {
-    // Recalculate renewal date if start date or frequency changes
-    if (
-        updateData.startDate || updateData.frequency
-    ) {
-        const existingSubscription = await Subscription.findOne({
-            _id: subscriptionId,
-            user: userId,
-        });
+    const subscription = await Subscription.findOne({
+        _id: subscriptionId,
+        user: userId,
+    });
 
-        if (!existingSubscription) {
-            const error = new Error('Subscription not found');
-            error.statusCode = 404;
-            throw error;
-        }
+    if (!subscription) {
+        const error = new Error('Subscription not found');
+        error.statusCode = 404;
+        throw error;
+    }
 
+    const previousStatus = subscription.status;
+    const previousRenewalDate = subscription.renewalDate;
+
+    // Recalculate renewal date if start date or frequency changes.
+    if (updateData.startDate || updateData.frequency) {
         const startDate =
-            updateData.startDate || existingSubscription.startDate;
+            updateData.startDate || subscription.startDate;
 
         const frequency =
-            updateData.frequency || existingSubscription.frequency;
+            updateData.frequency || subscription.frequency;
 
         if (!updateData.renewalDate) {
             updateData.renewalDate = nextRenewalDate(
@@ -188,50 +201,86 @@ export const updateSubscriptionService = async (
         }
     }
 
-    const updatedSubscription = await Subscription.findOneAndUpdate(
-        {
-            _id: subscriptionId,
-            user: userId,
-        },
-        {
-            $set: updateData,
-        },
-        {
-            new: true,
-            runValidators: true,
-        }
+    // Apply and validate updates.
+    subscription.set(updateData);
+    const updatedSubscription = await subscription.save();
+
+    const renewalDateChanged = !dayjs(previousRenewalDate).isSame(
+        updatedSubscription.renewalDate
     );
 
-    if (!updatedSubscription) {
-        const error = new Error('Subscription not found');
-        error.statusCode = 404;
-        throw error;
+    // Keep the reminder workflow in sync with the subscription.
+    try {
+        if (updatedSubscription.status !== 'active') {
+            // Cancel reminders if subscription is paused or canceled.
+            await cancelReminderWorkflow(updatedSubscription);
+        } else if (previousStatus !== 'active') {
+            // Start a new workflow when subscription becomes active.
+            await startReminderWorkflow(updatedSubscription);
+        } else if (renewalDateChanged) {
+            // Reschedule reminders if renewal date has changed.
+            await rescheduleReminderWorkflow(updatedSubscription);
+        }
+    } catch (error) {
+        console.error(
+            'Failed to update subscription reminder workflow:',
+            error
+        );
     }
 
     return updatedSubscription;
 };
 
 
+// CANCEL SUBSCRIPTION
 export const cancelSubscriptionService = async (subscriptionId, userId) => {
-    const subscription = await Subscription.findOneAndUpdate(
-        {
-            _id: subscriptionId,
-            user: userId,
-        },
-        {
-            $set: { status: 'canceled' },
-        },
-        {
-            new: true,
-            runValidators: true,
-        }
-    );
+    const subscription = await Subscription.findOne({
+        _id: subscriptionId,
+        user: userId,
+    });
 
     if (!subscription) {
         const error = new Error('Subscription not found');
         error.statusCode = 404;
         throw error;
     }
+
+    subscription.status = 'canceled';
+
+    const canceledSubscription = await subscription.save();
+
+    try {
+        await cancelReminderWorkflow(canceledSubscription);
+    } catch (error) {
+        console.error(
+            'Failed to cancel subscription reminder workflow:',
+            error
+        );
+    }
+
+    return canceledSubscription;
+};
+
+export const deleteSubscriptionService = async (subscriptionId, userId) => {
+    const subscription = await Subscription.findOne({
+        _id: subscriptionId,
+        user: userId,
+    });
+
+    if (!subscription) {
+        const error = new Error('Subscription not found');
+        error.statusCode = 404;
+        throw error;
+    }
+
+    // Cancel the associated reminder workflow first
+    await cancelReminderWorkflow(subscription);
+
+    // Delete the subscription from MongoDB
+    await Subscription.deleteOne({
+        _id: subscriptionId,
+        user: userId,
+    });
 
     return subscription;
 };

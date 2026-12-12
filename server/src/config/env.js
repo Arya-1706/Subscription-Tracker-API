@@ -29,10 +29,6 @@ const envSchema = z.object({
 
     CLIENT_URL: z.string().url().optional(),
 
-    // Temporary compatibility until Arcjet is replaced in Phase 4.
-    ARCJET_KEY: z.string().optional(),
-    ARCJET_ENV: z.string().optional(),
-
     // Optional custom DNS configuration for development.
     DNS_SERVERS: z.string().optional(),
 });
@@ -62,7 +58,5 @@ export const {
     QSTASH_CURRENT_SIGNING_KEY,
     QSTASH_NEXT_SIGNING_KEY,
     CLIENT_URL,
-    ARCJET_KEY,
-    ARCJET_ENV,
     DNS_SERVERS,
 } = env;
