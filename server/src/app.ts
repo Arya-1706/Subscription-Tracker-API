@@ -1,0 +1,48 @@
+import express, { Router } from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { env } from './config/env';
+import { requestLogger } from './middlewares/requestLogger';
+import { noStore, dbReady } from './middlewares/common';
+import { notFound, errorHandler } from './middlewares/error';
+import { pingDB } from './db/connect';
+
+import authRouter from './modules/auth/auth.routes';
+import usersRouter from './modules/users/users.routes';
+
+export function createApp() {
+  const app = express();
+
+  app.set('trust proxy', 1);
+  app.use(requestLogger);
+  app.use(helmet());
+  app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
+  app.use(express.json({ limit: '10kb' }));
+  app.use(cookieParser());
+
+  const api = Router();
+
+  api.use(noStore);
+  api.get('/health', (_req, res) => res.json({ ok: true }));
+  api.use(dbReady);
+
+  api.get('/health/ready', async (_req, res) => {
+    await pingDB();
+    res.json({ ok: true });
+  });
+
+  api.use('/auth', authRouter);
+  api.use('/users', usersRouter);
+
+  // Phase 4: OAuth routes
+  // Phase 5: Subscription routes
+  // Phase 6: Reminder workflows
+
+  app.use('/api/v1', api);
+
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
+}
