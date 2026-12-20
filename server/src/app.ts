@@ -13,6 +13,7 @@ import { pingDB } from './db/connect';
 import authRouter from './modules/auth/auth.routes';
 import oauthRouter from './modules/auth/oauth.routes';
 import usersRouter from './modules/users/users.routes';
+import subscriptionsRouter from './modules/subscriptions/subscriptions.routes';
 
 export function createApp() {
   const app = express();
@@ -24,7 +25,6 @@ export function createApp() {
   app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
 
-  // Phase 4: Initialize Passport before the routers.
   app.use(passport.initialize());
 
   const api = Router();
@@ -41,8 +41,7 @@ export function createApp() {
   api.use('/auth', authRouter);
   api.use('/auth', oauthRouter);
   api.use('/users', usersRouter);
-
-  // Phase 5: Subscription routes
+  api.use('/subscriptions', subscriptionsRouter);
   // Phase 6: Reminder workflows
 
   app.use('/api/v1', api);
