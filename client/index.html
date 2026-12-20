@@ -2,10 +2,33 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+
+    <meta
+      name="theme-color"
+      content="#FFF5EF"
+      media="(prefers-color-scheme: light)"
+    />
+
+    <meta
+      name="theme-color"
+      content="#190019"
+      media="(prefers-color-scheme: dark)"
+    />
+
+    <script src="/theme-init.js"></script>
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+
+    <title>Subscription Tracker</title>
+
+    <meta
+      name="description"
+      content="Track every subscription, see what it costs, and get reminded before it renews or a free trial ends."
+    />
   </head>
+
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

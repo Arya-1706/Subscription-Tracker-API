@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
 import SignUp from './pages/SignUp';
 import SignIn from './pages/SignIn';
+import Kit from './pages/Kit';
 import { useAuth } from './context/AuthContext';
 
 function Landing() {
@@ -70,6 +71,9 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route path="/dashboard" element={<Dashboard />} />
       </Route>
+      {import.meta.env.DEV && (
+        <Route path="/kit" element={<Kit />} />
+      )}
 
       {/* Fallback route */}
       <Route path="*" element={<NotFound />} />

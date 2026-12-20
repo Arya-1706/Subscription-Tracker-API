@@ -1,1 +1,116 @@
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+
+  --bg: #fff5ef;
+  --surface: #ffffff;
+  --surface-2: #fbe4d8;
+  --line: #e9cfc9;
+
+  --fg: #190019;
+  --muted: #854f6c;
+
+  --primary: #522b5b;
+  --on-primary: #fbe4d8;
+
+  --brand-from: #854f6c;
+  --brand-to: #522b5b;
+
+  --ring: #854f6c;
+
+  --danger: #b3261e;
+  --warn: #9a5b00;
+  --ok: #2e6b3a;
+
+  --shadow: 0 8px 30px rgb(82 43 91 / 0.1);
+
+  --chart-1: #522b5b;
+  --chart-2: #854f6c;
+  --chart-3: #dfb6b2;
+  --chart-4: #2b124c;
+  --chart-5: #b88aa5;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg: #190019;
+  --surface: #2b124c;
+  --surface-2: #3a1a5c;
+  --line: #522b5b;
+
+  --fg: #fbe4d8;
+  --muted: #dfb6b2;
+
+  --primary: #9a5f82;
+  --on-primary: #fbe4d8;
+
+  --brand-from: #9a5f82;
+  --brand-to: #6a3a73;
+
+  --ring: #dfb6b2;
+
+  --danger: #ff8a80;
+  --warn: #ffcc80;
+  --ok: #a5d6a7;
+
+  --shadow: 0 8px 30px rgb(0 0 0 / 0.35);
+
+  --chart-1: #dfb6b2;
+  --chart-2: #9a5f82;
+  --chart-3: #fbe4d8;
+  --chart-4: #854f6c;
+  --chart-5: #b88aa5;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.bg-brand {
+  background: linear-gradient(
+    135deg,
+    var(--brand-from),
+    var(--brand-to)
+  );
+  color: var(--on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
