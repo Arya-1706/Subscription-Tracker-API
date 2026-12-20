@@ -113,11 +113,9 @@ export async function list(userId: string, q: ListQuery) {
   if (q.status) filter.status = q.status;
   if (q.category) filter.category = q.category;
 
-  const desc = q.sort.startsWith('-');
-  const field = desc ? q.sort.slice(1) : q.sort;
-
   let docs = await Subscription.find(filter)
-    .sort({ [field]: desc ? -1 : 1, _id: 1 })
+    .sort({ [q.sort.startsWith('-') ? q.sort.slice(1) : q.sort]:
+      q.sort.startsWith('-') ? -1 : 1, _id: 1 })
     .collation({ locale: 'en', strength: 2 })
     .lean();
 
@@ -185,6 +183,7 @@ export async function cancel(userId: string, id: string) {
 
   await sub.save();
   await cancelReminders(runId);
+  await checkBudget(userId);
 
   return toDTO(sub);
 }
@@ -221,6 +220,7 @@ export async function remove(userId: string, id: string) {
 
   await sub.deleteOne();
   await cancelReminders(runId);
+  await checkBudget(userId);
 }
 
 // ---- Read models: computed from the user's active subscriptions ----

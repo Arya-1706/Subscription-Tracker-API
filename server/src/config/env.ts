@@ -73,5 +73,13 @@ export const features = {
   google: !!env.GOOGLE_CLIENT_ID,
   github: !!env.GITHUB_CLIENT_ID,
   email: !!(env.EMAIL_USER && env.EMAIL_PASSWORD),
-  reminders: !!(env.QSTASH_TOKEN && env.SERVER_URL && env.EMAIL_USER),
+  reminders: !!(
+    env.QSTASH_URL &&
+    env.QSTASH_TOKEN &&
+    env.QSTASH_CURRENT_SIGNING_KEY &&
+    env.QSTASH_NEXT_SIGNING_KEY &&
+    env.SERVER_URL &&
+    env.EMAIL_USER &&
+    env.EMAIL_PASSWORD
+  ),
 };

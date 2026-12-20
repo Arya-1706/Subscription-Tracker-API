@@ -1,4 +1,5 @@
 import { AppError } from '../../core/AppError';
+import { cancelReminders } from '../reminders/reminders.service';
 import { User } from './user.model';
 import { Subscription } from '../subscriptions/subscription.model';
 import type { UpdateMeBody } from './users.schema';
@@ -56,8 +57,16 @@ export async function updateMe(userId: string, patch: UpdateMeBody) {
 }
 
 export async function deleteMe(userId: string) {
-  // Phase 6: cancel this user's pending reminder runs here,
-  // before the records disappear.
+  // Find all pending reminder workflow IDs belonging to this user.
+  const runIds = await Subscription.distinct('workflowRunId', {
+    user: userId,
+    workflowRunId: { $ne: null },
+  });
+
+  // Best-effort cancellation before deleting subscription records.
+  await Promise.allSettled(
+    runIds.map((id) => cancelReminders(id)),
+  );
 
   await Subscription.deleteMany({ user: userId });
   await User.deleteOne({ _id: userId });

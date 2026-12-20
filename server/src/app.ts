@@ -14,6 +14,7 @@ import authRouter from './modules/auth/auth.routes';
 import oauthRouter from './modules/auth/oauth.routes';
 import usersRouter from './modules/users/users.routes';
 import subscriptionsRouter from './modules/subscriptions/subscriptions.routes';
+import { remindersWorkflow } from './modules/reminders/reminders.workflow';
 
 export function createApp() {
   const app = express();
@@ -42,7 +43,9 @@ export function createApp() {
   api.use('/auth', oauthRouter);
   api.use('/users', usersRouter);
   api.use('/subscriptions', subscriptionsRouter);
-  // Phase 6: Reminder workflows
+  
+  // QStash workflow endpoint — signature verified by Upstash.
+  api.use('/workflows/reminders', remindersWorkflow);
 
   app.use('/api/v1', api);
 
