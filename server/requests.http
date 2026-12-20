@@ -1,0 +1,44 @@
+@host = http://localhost:5500/api/v1
+
+### Health check
+GET {{host}}/health
+
+### Sign up
+POST {{host}}/auth/sign-up
+Content-Type: application/json
+
+{
+  "name": "Test User",
+  "email": "test@example.com",
+  "password": "correct-horse-battery"
+}
+
+### Sign in
+POST {{host}}/auth/sign-in
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "correct-horse-battery"
+}
+
+
+### Get current user
+GET {{host}}/auth/me
+
+
+### Add a subscription
+POST {{host}}/subscriptions
+Content-Type: application/json
+
+{
+  "name": "Netflix",
+  "price": 649,
+  "frequency": "monthly",
+  "category": "entertainment",
+  "startDate": "2026-01-31"
+}
+
+
+### Get subscription summary
+GET {{host}}/subscriptions/summary
