@@ -2,6 +2,8 @@ import express, { Router } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import passport from './lib/passport';
+
 import { env } from './config/env';
 import { requestLogger } from './middlewares/requestLogger';
 import { noStore, dbReady } from './middlewares/common';
@@ -9,6 +11,7 @@ import { notFound, errorHandler } from './middlewares/error';
 import { pingDB } from './db/connect';
 
 import authRouter from './modules/auth/auth.routes';
+import oauthRouter from './modules/auth/oauth.routes';
 import usersRouter from './modules/users/users.routes';
 
 export function createApp() {
@@ -20,6 +23,9 @@ export function createApp() {
   app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
   app.use(express.json({ limit: '10kb' }));
   app.use(cookieParser());
+
+  // Phase 4: Initialize Passport before the routers.
+  app.use(passport.initialize());
 
   const api = Router();
 
@@ -33,9 +39,9 @@ export function createApp() {
   });
 
   api.use('/auth', authRouter);
+  api.use('/auth', oauthRouter);
   api.use('/users', usersRouter);
 
-  // Phase 4: OAuth routes
   // Phase 5: Subscription routes
   // Phase 6: Reminder workflows
 
