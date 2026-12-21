@@ -7,8 +7,13 @@ import {
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import api from '../api/axios';
-import { signIn, signUp } from '../api/auth';
+import {
+  getCurrentUser,
+  signIn,
+  signOut,
+  signUp,
+} from '../api/auth';
+import { normalizeApiError } from '../lib/api';
 import type { User } from '../types/user';
 
 interface AuthContextType {
@@ -16,7 +21,7 @@ interface AuthContextType {
   loading: boolean;
   login: (data: Parameters<typeof signIn>[0]) => Promise<void>;
   register: (data: Parameters<typeof signUp>[0]) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -30,69 +35,48 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  // Restore the existing session when the app loads.
+  // Restore the session using the HttpOnly cookie.
   useEffect(() => {
     const fetchCurrentUser = async () => {
-      const token = localStorage.getItem('token');
-
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
       try {
-        const response = await api.get<{ success: boolean; data: User }>(
-          '/users/me'
-        );
+        const currentUser = await getCurrentUser();
+        setUser(currentUser);
+      } catch (error) {
+        const apiError = normalizeApiError(error);
 
-        setUser(response.data.data);
-      } catch {
-        localStorage.removeItem('token');
+        if (apiError.status !== 401) {
+          console.error('Failed to restore session:', apiError);
+        }
+
         setUser(null);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchCurrentUser();
+    void fetchCurrentUser();
   }, []);
-
-  // Handle unauthorized API responses globally.
-  useEffect(() => {
-    const handleUnauthorized = () => {
-      localStorage.removeItem('token');
-      setUser(null);
-      navigate('/sign-in', { replace: true });
-    };
-
-    window.addEventListener('auth:unauthorized', handleUnauthorized);
-
-    return () => {
-      window.removeEventListener('auth:unauthorized', handleUnauthorized);
-    };
-  }, [navigate]);
 
   // Log in an existing user.
   const login = async (data: Parameters<typeof signIn>[0]) => {
-    const result = await signIn(data);
-
-    localStorage.setItem('token', result.token);
-    setUser(result.user);
+    const currentUser = await signIn(data);
+    setUser(currentUser);
   };
 
   // Register a new user.
   const register = async (data: Parameters<typeof signUp>[0]) => {
-    const result = await signUp(data);
-
-    localStorage.setItem('token', result.token);
-    setUser(result.user);
+    const currentUser = await signUp(data);
+    setUser(currentUser);
   };
 
-  // Log out the current user.
-  const logout = () => {
-    localStorage.removeItem('token');
-    setUser(null);
-    navigate('/sign-in', { replace: true });
+  // Log out the current session.
+  const logout = async () => {
+    try {
+      await signOut();
+    } finally {
+      setUser(null);
+      navigate('/sign-in', { replace: true });
+    }
   };
 
   return (
