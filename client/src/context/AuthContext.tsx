@@ -22,6 +22,7 @@ interface AuthContextType {
   login: (data: Parameters<typeof signIn>[0]) => Promise<void>;
   register: (data: Parameters<typeof signUp>[0]) => Promise<void>;
   logout: () => Promise<void>;
+  clearSession: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -69,19 +70,31 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setUser(currentUser);
   };
 
+  // Clear local authentication state without an API request.
+  const clearSession = () => {
+    setUser(null);
+  };
+
   // Log out the current session.
   const logout = async () => {
     try {
       await signOut();
     } finally {
-      setUser(null);
+      clearSession();
       navigate('/sign-in', { replace: true });
     }
   };
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout }}
+      value={{
+        user,
+        loading,
+        login,
+        register,
+        logout,
+        clearSession,
+      }}
     >
       {children}
     </AuthContext.Provider>

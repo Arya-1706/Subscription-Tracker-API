@@ -14,7 +14,7 @@ import {
   type SignInData,
   type SignUpData,
 } from '../../api/auth';
-import { ApiError } from '../../lib/api';
+import { normalizeApiError } from '../../lib/api';
 import type { User } from '../../types/user';
 
 export const userQueryOptions = queryOptions({
@@ -23,11 +23,13 @@ export const userQueryOptions = queryOptions({
     try {
       return await getCurrentUser();
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
+      const apiError = normalizeApiError(error);
+
+      if (apiError.status === 401) {
         return null;
       }
 
-      throw error;
+      throw apiError;
     }
   },
   retry: false,

@@ -18,9 +18,9 @@ async function main() {
 
   await sendMail({
     to: recipient,
-    subject: 'Subscription Tracker - Test Email',
-    text: 'Your Subscription Tracker email configuration is working!',
-    html: '<h2>Email configuration successful!</h2><p>Your Subscription Tracker mailer is working.</p>',
+    subject: 'Tallyo - Test Email',
+    text: 'Your Tallyo email configuration is working!',
+    html: '<h2>Email configuration successful!</h2><p>Your Tallyo mailer is working.</p>',
   });
 
   console.error('Test email sent successfully to:', recipient);

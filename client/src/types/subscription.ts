@@ -43,14 +43,23 @@ export interface Subscription {
   currency: Currency;
   frequency: SubscriptionFrequency;
   category: SubscriptionCategory;
-  paymentMethod: PaymentMethod;
+  paymentMethod?: string;
   status: SubscriptionStatus;
+
+  isTrial: boolean;
+  trialEndsAt?: string;
+  presetKey?: string;
+  canceledAt?: string;
+
   startDate: string;
   renewalDate: string;
-  user: string;
+
+  createdAt?: string;
+
+  // Retained for compatibility with older client code.
+  user?: string;
   workflowRunId?: string;
-  createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
 }
 
 export interface CreateSubscriptionData {
@@ -59,8 +68,11 @@ export interface CreateSubscriptionData {
   currency?: Currency;
   frequency: SubscriptionFrequency;
   category: SubscriptionCategory;
-  paymentMethod: PaymentMethod;
+  paymentMethod?: string;
   startDate: string;
+  isTrial?: boolean;
+  trialEndsAt?: string;
+  presetKey?: string;
   renewalDate?: string;
 }
 

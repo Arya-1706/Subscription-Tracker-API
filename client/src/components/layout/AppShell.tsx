@@ -2,6 +2,9 @@ import { useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { ModeProvider, type Mode } from '../../app/mode';
+import { DataProvider } from '../../features/subscriptions/data/DataProvider';
+import { AddSubscriptionProvider } from '../../features/subscriptions/AddSubscriptionProvider';
+
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { MobileNav } from './MobileNav';
@@ -15,7 +18,11 @@ interface AppShellProps {
 export function AppShell({ mode }: AppShellProps) {
   return (
     <ModeProvider mode={mode}>
-      <Frame />
+      <DataProvider>
+        <AddSubscriptionProvider>
+          <Frame />
+        </AddSubscriptionProvider>
+      </DataProvider>
     </ModeProvider>
   );
 }
@@ -55,7 +62,7 @@ function Frame() {
           id="main"
           ref={mainRef}
           tabIndex={-1}
-          className="min-w-0 flex-1 p-4 pb-24 outline-none lg:p-8"
+          className="min-w-0 flex-1 p-4 pb-36 outline-none lg:p-8"
         >
           <Outlet />
         </main>

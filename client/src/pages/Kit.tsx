@@ -18,7 +18,7 @@ export default function Kit() {
           <div>
             <Badge variant="success">Development preview</Badge>
             <h1 className="mt-3 text-3xl font-bold">
-              Subscription Tracker UI Kit
+              Tallyo UI Kit
             </h1>
             <p className="mt-2 text-sm text-muted">
               Reusable components and design system preview.

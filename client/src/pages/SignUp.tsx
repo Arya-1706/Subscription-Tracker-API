@@ -1,9 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useNavigate } from 'react-router-dom';
+import {
+  Link,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom';
 
 import { useSignUp } from '../features/auth/useAuth';
+import {
+  OAuthButtons,
+  OAUTH_ERRORS,
+} from '../features/auth/OAuthButtons';
 import { normalizeApiError } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import { Field } from '../components/ui/Field';
@@ -15,9 +23,23 @@ import {
 
 const SignUp = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const signUpMutation = useSignUp();
 
   const [serverError, setServerError] = useState('');
+
+  const oauthError = searchParams.get('error');
+
+  useEffect(() => {
+    if (!oauthError) return;
+
+    setServerError(
+      OAUTH_ERRORS[oauthError] ?? OAUTH_ERRORS.oauth,
+    );
+
+    setSearchParams({}, { replace: true });
+  }, [oauthError, setSearchParams]);
 
   const {
     register,
@@ -32,7 +54,7 @@ const SignUp = () => {
 
     try {
       await signUpMutation.mutateAsync(data);
-      navigate('/dashboard', { replace: true });
+      navigate('/app', { replace: true });
     } catch (error) {
       setServerError(normalizeApiError(error).message);
     }
@@ -42,10 +64,23 @@ const SignUp = () => {
     <main className="flex min-h-screen items-center justify-center bg-bg px-4 py-10">
       <Card className="w-full max-w-md p-8">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-fg">Create Account</h1>
+          <h1 className="text-3xl font-bold text-fg">
+            Create Account
+          </h1>
+
           <p className="mt-2 text-muted">
             Start managing your subscriptions today.
           </p>
+        </div>
+
+        <OAuthButtons />
+
+        <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-line" />
+          <span className="text-xs font-medium uppercase text-muted">
+            Or sign up with email
+          </span>
+          <div className="h-px flex-1 bg-line" />
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -77,7 +112,10 @@ const SignUp = () => {
           />
 
           {serverError && (
-            <p role="alert" className="rounded-lg bg-danger/10 p-3 text-sm text-danger">
+            <p
+              role="alert"
+              className="rounded-lg bg-danger/10 p-3 text-sm text-danger"
+            >
               {serverError}
             </p>
           )}
@@ -94,7 +132,10 @@ const SignUp = () => {
 
         <p className="mt-6 text-center text-sm text-muted">
           Already have an account?{' '}
-          <Link to="/sign-in" className="font-medium text-primary hover:underline">
+          <Link
+            to="/sign-in"
+            className="font-medium text-primary hover:underline"
+          >
             Sign In
           </Link>
         </p>

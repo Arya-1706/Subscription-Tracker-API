@@ -28,7 +28,7 @@ export async function sendMail(msg: {
   });
 
   await transporter.sendMail({
-    from: '"Subscription Tracker" <' + env.EMAIL_USER + '>',
+    from: '"Tallyo - Subscription Tracker" <' + env.EMAIL_USER + '>',
     ...msg,
   });
 }
