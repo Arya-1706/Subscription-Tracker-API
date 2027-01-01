@@ -5,9 +5,12 @@ import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Modal } from '../../components/ui/Modal';
 import { Skeleton } from '../../components/ui/Skeleton';
+import { PageHeader } from '../../components/layout/PageHeader';
+
 import { filterSubs } from '../../lib/filterSubs';
 import type { SubscriptionSort } from '../../lib/filterSubs';
 import { PRESETS } from '../../lib/presets';
+
 import type {
   Subscription,
   SubscriptionCategory,
@@ -118,60 +121,57 @@ export function SubscriptionPage() {
   const isActionPending =
     actions.cancel.isPending || actions.remove.isPending;
 
+  const pageHeader = (
+    <PageHeader
+      title="Subscriptions"
+      subtitle="Everything you pay for, in one place."
+    />
+  );
+
   if (isLoading) {
     return (
-      <section className="space-y-6">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Your subscriptions
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage your recurring payments in one place.
-          </p>
-        </div>
+      <>
+        {pageHeader}
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <Skeleton key={index} className="h-44 rounded-xl" />
-          ))}
-        </div>
-      </section>
+        <section className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <Skeleton key={index} className="h-44 rounded-xl" />
+            ))}
+          </div>
+        </section>
+      </>
     );
   }
 
   if (isError) {
     return (
-      <section className="rounded-xl border border-destructive/30 p-6">
-        <h2 className="font-semibold">Couldn't load subscriptions</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Something went wrong while fetching your subscriptions.
-          Please try again.
-        </p>
-        <Button className="mt-4" onClick={() => void refetch()}>
-          Retry
-        </Button>
-      </section>
+      <>
+        {pageHeader}
+
+        <section className="rounded-xl border border-danger/30 bg-surface p-6">
+          <h2 className="font-semibold text-fg">
+            Couldn't load subscriptions
+          </h2>
+
+          <p className="mt-1 text-sm text-muted">
+            Something went wrong while fetching your subscriptions.
+            Please try again.
+          </p>
+
+          <Button className="mt-4" onClick={() => void refetch()}>
+            Retry
+          </Button>
+        </section>
+      </>
     );
   }
 
   return (
     <>
+      {pageHeader}
+
       <section className="space-y-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-2xl font-semibold tracking-tight">
-              Your subscriptions
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Manage your recurring payments in one place.
-            </p>
-          </div>
-
-          <Button onClick={() => openAdd()}>
-            Add subscription
-          </Button>
-        </div>
-
         <SubscriptionToolbar
           total={subscriptions.length}
           filtered={filteredSubscriptions.length}
@@ -194,14 +194,14 @@ export function SubscriptionPage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed p-8 text-center">
-            <h3 className="font-semibold">
+          <div className="rounded-xl border border-dashed border-line bg-surface p-8 text-center">
+            <h3 className="font-semibold text-fg">
               {hasFilters
                 ? 'No matching subscriptions'
                 : 'No subscriptions yet'}
             </h3>
 
-            <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+            <p className="mx-auto mt-2 max-w-md text-sm text-muted">
               {hasFilters
                 ? 'Try changing your search or filters to find what you are looking for.'
                 : 'Add your first subscription to start tracking recurring payments and renewal dates.'}
@@ -236,7 +236,7 @@ export function SubscriptionPage() {
                       >
                         <span
                           aria-hidden="true"
-                          className="flex size-6 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand"
+                          className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary"
                         >
                           {preset.name.charAt(0).toUpperCase()}
                         </span>

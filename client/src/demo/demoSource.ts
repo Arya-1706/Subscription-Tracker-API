@@ -57,7 +57,8 @@ export function createDemoSource() {
       };
     }
 
-    const { trialEndsAt: _trialEndsAt, ...regular } = subscription;
+    const { trialEndsAt, ...regular } = subscription;
+    void trialEndsAt;
 
     return {
       ...regular,

@@ -8,10 +8,14 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const styles = {
-  primary: 'bg-brand shadow-sm hover:opacity-90',
-  outline: 'border border-line bg-surface hover:bg-surface-2',
-  ghost: 'hover:bg-surface-2',
-  danger: 'bg-danger text-white hover:opacity-90',
+  primary:
+    'bg-primary text-on-primary hover:bg-primary-hover',
+  outline:
+    'border border-line bg-surface hover:bg-surface-2',
+  ghost:
+    'hover:bg-surface-2',
+  danger:
+    'bg-danger text-bg hover:opacity-90',
 };
 
 export function Button({
@@ -29,9 +33,9 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60',
+        'inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60',
         styles[variant],
-        className
+        className,
       )}
       {...rest}
     >

@@ -39,6 +39,7 @@ export interface CalcSub {
   isTrial: boolean;
   startDate: Date;
   renewalDate: Date;
+  canceledAt?: Date;
 }
 
 const nth = (anchor: Date, frequency: Frequency, n: number) =>
@@ -270,3 +271,127 @@ export function eventsBetween(
         a.name.localeCompare(b.name),
     );
 }
+
+/**
+ * Estimated amount billed in each month, from `startMonth` ('YYYY-MM')
+ * for `count` months. Pass ALL subscriptions, including canceled ones.
+ */
+export function spendByMonth(
+  subs: CalcSub[],
+  currency: string,
+  startMonth: string,
+  count: number,
+) {
+  const mine = subs.filter((s) => s.currency === currency);
+
+  return Array.from({ length: count }, (_, i) => {
+    const from = utcDay(startMonth + '-01').add(i, 'month');
+    const to = from.add(1, 'month');
+
+    const total = mine.reduce((sum, s) => {
+      const stop =
+        s.status === 'canceled'
+          ? (s.canceledAt ?? new Date(0))
+          : undefined;
+
+      const charges = chargesOf(
+        s,
+        from.toDate(),
+        to.toDate(),
+      ).filter((d) => !stop || d < stop);
+
+      return sum + s.price * charges.length;
+    }, 0);
+
+    return {
+      month: from.format('YYYY-MM'),
+      total: round2(total),
+    };
+  });
+}
+
+/**
+ * What the paying subscriptions cost per month,
+ * as they stood on `at`.
+ */
+export function monthlyEquivalentAt(
+  subs: CalcSub[],
+  currency: string,
+  at: Date,
+) {
+  const day = utcDay(at);
+
+  const total = subs.reduce((t, s) => {
+    if (s.currency !== currency || s.isTrial) return t;
+
+    const stop =
+      s.status === 'canceled'
+        ? utcDay(s.canceledAt ?? new Date(0))
+        : null;
+
+    const live =
+      !utcDay(s.startDate).isAfter(day) &&
+      (!stop || stop.isAfter(day));
+
+    return live
+      ? t + monthlyCost(s.price, s.frequency)
+      : t;
+  }, 0);
+
+  return round2(total);
+}
+
+/**
+ * The biggest categories, with everything else folded
+ * into one "other" row.
+ */
+export function topCategories(
+  byCategory: { category: string; monthly: number }[],
+  keep = 3,
+) {
+  const total = byCategory.reduce(
+    (t, c) => t + c.monthly,
+    0,
+  );
+
+  if (!total) return [];
+
+  const head = [...byCategory]
+    .filter((c) => c.category !== 'other')
+    .sort((a, b) => b.monthly - a.monthly)
+    .slice(0, keep);
+
+  const rest =
+    total - head.reduce((t, c) => t + c.monthly, 0);
+
+  const rows =
+    rest > 0.005
+      ? [
+          ...head,
+          {
+            category: 'other',
+            monthly: round2(rest),
+          },
+        ]
+      : head;
+
+  return rows.map((c) => ({
+    ...c,
+    percent: Math.round((c.monthly / total) * 100),
+  }));
+}
+
+export const CATEGORY_LABEL: Record<string, string> = {
+  entertainment: 'Entertainment',
+  music: 'Music',
+  productivity: 'Productivity',
+  ai: 'AI',
+  cloud: 'Cloud',
+  education: 'Education',
+  health: 'Health',
+  news: 'News',
+  gaming: 'Gaming',
+  finance: 'Finance',
+  shopping: 'Shopping',
+  other: 'Other',
+};

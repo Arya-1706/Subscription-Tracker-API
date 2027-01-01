@@ -57,7 +57,7 @@ export const demoSubscriptions = (): Subscription[] => [
   make('prime', 'Amazon Prime', 1499, 'yearly', 'entertainment', 300),
   make('gym', 'Gym membership', 1500, 'monthly', 'health', 45),
   make('duolingo', 'Duolingo Super', 6000, 'yearly', 'education', 20),
-  make('paper', 'Weekend newspaper', 100, 'weekly', 'other', 70),
+  make('paper', 'Weekend newspaper', 100, 'weekly', 'other', 70, {presetKey: 'news'}),
   make('gamepass', 'Xbox Game Pass', 499, 'monthly', 'entertainment', 15),
 
   make('figma', 'Figma Pro', 1200, 'monthly', 'productivity', 12, {

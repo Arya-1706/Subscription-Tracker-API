@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { UserRound, Save } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -12,12 +12,10 @@ export function ProfileSettings() {
   const { user, isLoading, isError } = useProfile();
   const { updateProfile } = useSubscriptionActions();
 
-  const [name, setName] = useState(user?.name ?? '');
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    setName(user?.name ?? '');
-  }, [user?.name]);
+  const name = nameDraft ?? user?.name ?? '';
 
   const saveProfile = async (
     event: React.FormEvent<HTMLFormElement>,
@@ -37,6 +35,7 @@ export function ProfileSettings() {
         name: trimmedName,
       });
 
+      setNameDraft(null);
       toast.success('Profile updated successfully.');
     } catch {
       setError('Unable to update your profile. Please try again.');
@@ -92,7 +91,7 @@ export function ProfileSettings() {
             id="profile-name"
             type="text"
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => setNameDraft(event.target.value)}
             maxLength={100}
             autoComplete="name"
             className="w-full rounded-xl border border-line bg-bg px-4 py-3 text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"

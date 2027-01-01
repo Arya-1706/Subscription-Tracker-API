@@ -8,6 +8,7 @@ import { summarize } from '@/lib/calc';
 
 import { demoSubscriptions } from '@/demo/demoData';
 import ProjectionChart from '@/features/dashboard/ProjectionChart';
+import { toCalcSubs } from '@/lib/toCalc';
 
 export function DashboardPreview() {
   const [previewTheme, setPreviewTheme] = useState<'light' | 'dark'>(
@@ -15,14 +16,10 @@ export function DashboardPreview() {
   );
 
   const summary = useMemo(() => {
-    const subscriptions = demoSubscriptions().map((sub) => ({
-      ...sub,
-      startDate: new Date(sub.startDate),
-      renewalDate: new Date(sub.renewalDate),
-    }));
+      const subscriptions = toCalcSubs(demoSubscriptions());
 
-    return summarize(subscriptions, 'INR');
-  }, []);
+      return summarize(subscriptions, 'INR');
+    }, []);
 
   const stats = [
     {

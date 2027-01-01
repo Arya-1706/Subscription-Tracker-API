@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { PageHeader } from '../../components/layout/PageHeader';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Card } from '../../components/ui/Card';
 import { Skeleton } from '../../components/ui/Skeleton';
@@ -34,6 +35,13 @@ export function TrialsPage() {
 
   const [keepingId, setKeepingId] = useState<string | null>(null);
 
+  const pageHeader = (
+    <PageHeader
+      title="Trials"
+      subtitle="Free trials that are about to become charges."
+    />
+  );
+
   const cancelTrial = () => {
     if (!pendingCancellation) return;
 
@@ -49,7 +57,8 @@ export function TrialsPage() {
   };
 
   const keepTrial = (
-    subscription: Pick<Subscription, '_id' | 'name'>) => {
+    subscription: Pick<Subscription, '_id' | 'name'>,
+  ) => {
     setKeepingId(subscription._id);
 
     actions.update.mutate(
@@ -78,57 +87,55 @@ export function TrialsPage() {
 
   if (isLoading) {
     return (
-      <section className="space-y-5">
-        <div className="space-y-2">
-          <div className="h-6 w-40 animate-pulse rounded bg-surface-2" />
-          <div className="h-4 w-64 animate-pulse rounded bg-surface-2" />
-        </div>
+      <>
+        {pageHeader}
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton
-              key={index}
-              className="h-72 rounded-2xl"
-            />
-          ))}
-        </div>
-      </section>
+        <section className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton
+                key={index}
+                className="h-72 rounded-2xl"
+              />
+            ))}
+          </div>
+        </section>
+      </>
     );
   }
 
   if (isError) {
     return (
-      <Card>
-        <h3 className="font-semibold text-fg">
-          Couldn't load your trials
-        </h3>
+      <>
+        {pageHeader}
 
-        <p className="mt-2 text-sm text-muted">
-          Something went wrong while fetching your free trials.
-          Please try again.
-        </p>
+        <Card>
+          <h3 className="font-semibold text-fg">
+            Couldn't load your trials
+          </h3>
 
-        <button
-          type="button"
-          onClick={() => void refetch()}
-          className="mt-4 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
-        >
-          Retry
-        </button>
-      </Card>
+          <p className="mt-2 text-sm text-muted">
+            Something went wrong while fetching your free trials.
+            Please try again.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="mt-4 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-hover"
+          >
+            Retry
+          </button>
+        </Card>
+      </>
     );
   }
 
   return (
     <>
-      <section className="space-y-6">
-        <div>
-          <p className="text-sm text-muted">
-            Keep track of your free trials and know exactly when
-            they end, so you can avoid unexpected charges.
-          </p>
-        </div>
+      {pageHeader}
 
+      <section className="space-y-6">
         {trials.length > 0 ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -181,9 +188,7 @@ export function TrialsPage() {
           }
         }}
         title="Cancel this free trial?"
-        description={
-          `This stops reminders here. You still need to cancel the trial with the service itself.`
-        }
+        description="This stops reminders here. You still need to cancel the trial with the service itself."
         confirmLabel="Mark as canceled"
         onConfirm={cancelTrial}
         loading={actions.cancel.isPending}

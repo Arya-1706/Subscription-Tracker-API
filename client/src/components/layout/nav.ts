@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 
 export const NAV = [
-  { to: '', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '', label: 'Overview', icon: LayoutDashboard },
   { to: 'subscriptions', label: 'Subscriptions', icon: CreditCard },
   { to: 'calendar', label: 'Calendar', icon: CalendarDays },
   { to: 'budget', label: 'Budget', icon: Wallet },

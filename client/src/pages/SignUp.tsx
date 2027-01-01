@@ -26,19 +26,17 @@ const SignUp = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const signUpMutation = useSignUp();
-
   const [serverError, setServerError] = useState('');
 
   const oauthError = searchParams.get('error');
+  const oauthMessage = oauthError
+    ? OAUTH_ERRORS[oauthError] ?? OAUTH_ERRORS.oauth
+    : '';
 
   useEffect(() => {
-    if (!oauthError) return;
-
-    setServerError(
-      OAUTH_ERRORS[oauthError] ?? OAUTH_ERRORS.oauth,
-    );
-
-    setSearchParams({}, { replace: true });
+    if (oauthError) {
+      setSearchParams({}, { replace: true });
+    }
   }, [oauthError, setSearchParams]);
 
   const {
@@ -59,6 +57,8 @@ const SignUp = () => {
       setServerError(normalizeApiError(error).message);
     }
   };
+
+  const displayedError = serverError || oauthMessage;
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-bg px-4 py-10">
@@ -111,12 +111,12 @@ const SignUp = () => {
             {...register('password')}
           />
 
-          {serverError && (
+          {displayedError && (
             <p
               role="alert"
               className="rounded-lg bg-danger/10 p-3 text-sm text-danger"
             >
-              {serverError}
+              {displayedError}
             </p>
           )}
 

@@ -1,3 +1,5 @@
+import { PageHeader } from '@/components/layout/PageHeader';
+
 import { ProfileSettings } from './ProfileSettings';
 import { CurrencySettings } from './CurrencySettings';
 import { ThemeSettings } from './ThemeSettings';
@@ -13,34 +15,37 @@ export function SettingsPage() {
   const isDemo = mode === 'demo';
 
   return (
-    <div className="space-y-6">
-      <p className="text-sm text-muted">
-        Manage your profile, preferences, appearance and account security.
-      </p>
+    <>
+      <PageHeader
+        title="Settings"
+        subtitle="Your profile and preferences."
+      />
 
-      {/* Profile */}
-      <ProfileSettings />
+      <div className="space-y-6">
+        {/* Profile */}
+        <ProfileSettings />
 
-      {/* Preferences */}
-      <CurrencySettings />
+        {/* Preferences */}
+        <CurrencySettings />
 
-      {/* Appearance */}
-      <ThemeSettings />
+        {/* Appearance */}
+        <ThemeSettings />
 
-      {/* Connected accounts */}
-      <SignInMethods />
+        {/* Connected accounts */}
+        <SignInMethods />
 
-      {isDemo ? (
-        <DemoAccountCard />
-      ) : (
-        <>
-          {/* Security */}
-          <SecuritySettings />
+        {isDemo ? (
+          <DemoAccountCard />
+        ) : (
+          <>
+            {/* Security */}
+            <SecuritySettings />
 
-          {/* Account deletion */}
-          <DangerZone />
-        </>
-      )}
-    </div>
+            {/* Account deletion */}
+            <DangerZone />
+          </>
+        )}
+      </div>
+    </>
   );
 }

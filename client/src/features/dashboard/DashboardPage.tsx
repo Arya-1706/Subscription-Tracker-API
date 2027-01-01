@@ -1,267 +1,168 @@
-import { lazy, Suspense } from 'react';
+import { useMemo } from 'react';
+
+import { useMode } from '@/app/mode';
+
+import { BrandLogo } from '@/components/BrandLogo';
+
+import { PageHeader } from '@/components/layout/PageHeader';
 
 import {
-  useDerived,
+  EmptyState,
+  ErrorState,
+} from '@/components/ui/States';
+
+import { Skeleton } from '@/components/ui/Skeleton';
+
+import { useAddSubscription } from '@/features/subscriptions/AddSubscriptionProvider';
+
+import {
   useProfile,
   useSubscriptions,
-} from '../subscriptions/data/hooks';
+} from '@/features/subscriptions/data/hooks';
 
-import { Card } from '../../components/ui/Card';
-import { Skeleton } from '../../components/ui/Skeleton';
+import { todayLocalDay } from '@/lib/format';
+import { buildOverviewData } from '@/lib/overview';
+import { PRESETS } from '@/lib/presets';
 
-import BudgetRing from './BudgetRing';
-import MiniCalendar from './MiniCalendar';
-import UpcomingRenewals from './UpcomingRenewals';
-import ProfileSummary from './ProfileSummary';
+import { OverviewView } from './OverviewView';
 
-import { formatDate, money } from '../../lib/format';
+const SUBTITLE =
+  'Track and manage your recurring expenses.';
 
-const CategoryChart = lazy(() => import('./CategoryChart'));
-const ProjectionChart = lazy(() => import('./ProjectionChart'));
+function OverviewSkeleton() {
+  return (
+    <>
+      <PageHeader
+        title="Overview"
+        subtitle={SUBTITLE}
+      />
 
-export function DashboardPage() {
-  const {
-    user,
-    isLoading: profileLoading,
-    isError: profileError,
-  } = useProfile();
+      <div className="grid gap-4 md:grid-cols-3">
+        {[0, 1, 2].map((index) => (
+          <Skeleton
+            key={index}
+            className="h-32 rounded-2xl"
+          />
+        ))}
+      </div>
 
-  const {
-    data: subscriptions = [],
-    isLoading: subscriptionsLoading,
-    isError: subscriptionsError,
-    refetch,
-  } = useSubscriptions();
+      <div className="mt-4 grid gap-4 lg:grid-cols-5">
+        <Skeleton className="h-80 rounded-2xl lg:col-span-3" />
+        <Skeleton className="h-80 rounded-2xl lg:col-span-2" />
+      </div>
 
-  const {
-    active,
-    summary,
-    budget,
-    trials,
-  } = useDerived();
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <Skeleton className="h-64 rounded-2xl" />
+        <Skeleton className="h-64 rounded-2xl" />
+      </div>
+    </>
+  );
+}
 
-  const isLoading = profileLoading || subscriptionsLoading;
-  const isError = profileError || subscriptionsError;
-
-  if (isLoading) {
-    return (
-      <section className="space-y-6" aria-label="Dashboard loading">
-        <Skeleton className="h-24 rounded-2xl" />
-
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <Skeleton key={index} className="h-32 rounded-2xl" />
-          ))}
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-3">
-          <Skeleton className="h-72 rounded-2xl lg:col-span-2" />
-          <Skeleton className="h-72 rounded-2xl" />
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-3">
-          <Skeleton className="h-72 rounded-2xl lg:col-span-2" />
-          <Skeleton className="h-72 rounded-2xl" />
-        </div>
-      </section>
-    );
-  }
-
-  if (isError) {
-    return (
-      <section className="rounded-2xl border border-danger/30 bg-surface p-6">
-        <h2 className="font-semibold text-fg">
-          Couldn't load your dashboard
-        </h2>
-
-        <p className="mt-2 text-sm text-muted">
-          Something went wrong while loading your account or subscriptions.
-        </p>
-
-        <button
-          type="button"
-          onClick={() => void refetch()}
-          className="mt-4 rounded-full bg-brand px-4 py-2 text-sm font-medium text-white hover:opacity-90"
-        >
-          Retry
-        </button>
-      </section>
-    );
-  }
-
-  const upcomingTrials = trials.slice(0, 3);
+function OverviewEmpty() {
+  const { openAdd } = useAddSubscription();
 
   return (
-    <section className="space-y-6">
-      {/* Greeting and profile */}
-      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-fg">
-            Hello, {user?.name ?? 'there'}!
-          </h2>
+    <>
+      <PageHeader
+        title="Overview"
+        subtitle={SUBTITLE}
+      />
 
-          <p className="mt-1 text-sm text-muted">
-            Here's an overview of your subscriptions.
-          </p>
-        </div>
-
-        <Card>
-          <ProfileSummary
-            name={user?.name}
-            email={user?.email}
-          />
-        </Card>
-      </div>
-
-      {/* Overview statistics */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card>
-          <p className="text-sm text-muted">
-            Active subscriptions
-          </p>
-
-          <p className="mt-3 text-3xl font-bold text-fg">
-            {summary.activeCount}
-          </p>
-        </Card>
-
-        <Card>
-          <p className="text-sm text-muted">
-            Monthly spending
-          </p>
-
-          <p className="mt-3 text-3xl font-bold text-fg">
-            {money(summary.monthlyTotal, summary.currency)}
-          </p>
-        </Card>
-
-        <Card>
-          <p className="text-sm text-muted">
-            Yearly spending
-          </p>
-
-          <p className="mt-3 text-3xl font-bold text-fg">
-            {money(summary.yearlyTotal, summary.currency)}
-          </p>
-        </Card>
-
-        <Card>
-          <p className="text-sm text-muted">
-            Active free trials
-          </p>
-
-          <p className="mt-3 text-3xl font-bold text-fg">
-            {summary.trialCount}
-          </p>
-
-          <p className="mt-1 text-xs text-muted">
-            {upcomingTrials.length} upcoming
-          </p>
-        </Card>
-      </div>
-
-      {/* Spending projection */}
-      <Card>
-        <Suspense
-          fallback={<Skeleton className="h-72 rounded-xl" />}
-        >
-          <ProjectionChart
-            data={summary.projection}
-            currency={summary.currency}
-          />
-        </Suspense>
-      </Card>
-
-      {/* Category spending and budget */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <Suspense
-            fallback={<Skeleton className="h-72 rounded-xl" />}
-          >
-            <CategoryChart
-              data={summary.byCategory}
-              currency={summary.currency}
-            />
-          </Suspense>
-        </Card>
-
-        <Card>
-          <h3 className="mb-4 font-semibold text-fg">
-            Monthly budget
-          </h3>
-
-          <BudgetRing
-            spent={budget.spent}
-            budget={budget.budget}
-            percent={budget.percent}
-            level={budget.level}
-            currency={summary.currency}
-          />
-        </Card>
-      </div>
-
-      {/* Trials and calendar */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <h3 className="font-semibold text-fg">
-            Free trials ending soon
-          </h3>
-
-          {upcomingTrials.length > 0 ? (
-            <div className="mt-4 divide-y divide-line">
-              {upcomingTrials.map(({ sub, daysLeft }) => (
-                <div
-                  key={String(sub._id)}
-                  className="flex items-center justify-between gap-4 py-3"
+      <EmptyState
+        title="Add your first subscription"
+        description="Pick a service to start. You will see your monthly spend, what renews next, and where the money goes."
+        action={
+          <ul className="flex max-w-xl flex-wrap justify-center gap-2">
+            {PRESETS.slice(0, 8).map((preset) => (
+              <li key={preset.key}>
+                <button
+                  type="button"
+                  onClick={() => openAdd(preset)}
+                  className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-tile px-3 text-sm hover:bg-surface-2"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-fg">
-                      {sub.name}
-                    </p>
+                  <BrandLogo
+                    presetKey={preset.key}
+                    name={preset.name}
+                    size={24}
+                  />
+                  {preset.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        }
+      />
+    </>
+  );
+}
 
-                    <p className="text-sm text-muted">
-                      {formatDate(sub.renewalDate.toLocaleDateString())}
-                    </p>
-                  </div>
+export function DashboardPage() {
+  const { base } = useMode();
 
-                  <span className="shrink-0 text-sm font-medium text-fg">
-                    {daysLeft === 0
-                      ? 'Ends today'
-                      : daysLeft === 1
-                        ? 'Ends tomorrow'
-                        : daysLeft < 0
-                          ? 'Ended'
-                          : `${daysLeft} days left`}
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-3 text-sm text-muted">
-              No active free trials.
-            </p>
-          )}
-        </Card>
+  const subs = useSubscriptions();
 
-        <Card>
-          <MiniCalendar
-            subscriptions={active}
-            currency={summary.currency}
-          />
-        </Card>
-      </div>
+  const { settings } = useProfile();
 
-      {/* Upcoming renewals */}
-      <Card>
-        <UpcomingRenewals
-          subscriptions={active}
-          currency={summary.currency}
+  const today = todayLocalDay().format('YYYY-MM-DD');
+
+  const now = useMemo(
+    () => new Date(`${today}T00:00:00Z`),
+    [today],
+  );
+
+  const data = useMemo(
+    () =>
+      subs.data
+        ? buildOverviewData(
+            subs.data,
+            settings.currency,
+            now,
+          )
+        : null,
+    [subs.data, settings.currency, now],
+  );
+
+  if (subs.isPending) {
+    return <OverviewSkeleton />;
+  }
+
+  if (subs.isError || !data) {
+    return (
+      <>
+        <PageHeader
+          title="Overview"
+          subtitle={SUBTITLE}
         />
-      </Card>
 
-      <p className="sr-only">
-        {subscriptions.length} subscriptions loaded.
-      </p>
-    </section>
+        <ErrorState
+          onRetry={() => void subs.refetch()}
+        />
+      </>
+    );
+  }
+
+  if (!subs.data.some((subscription) => subscription.status === 'active')) {
+    return <OverviewEmpty />;
+  }
+
+  return (
+    <>
+      <title>Overview | Subscription Tracker</title>
+
+      <PageHeader
+        title="Overview"
+        subtitle={SUBTITLE}
+      />
+
+      <OverviewView
+        data={data}
+        links={{
+          calendar: `${base}/calendar`,
+          subscriptions: `${base}/subscriptions`,
+          trials: `${base}/trials`,
+        }}
+      />
+    </>
   );
 }

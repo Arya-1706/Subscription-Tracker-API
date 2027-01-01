@@ -47,3 +47,13 @@ export const relativeDays = (days: number) =>
           : `${-days} days ago`;
 
 export const toDateInput = (iso: string) => iso.slice(0, 10);
+
+/**
+ * "2 January": a stored calendar day, read as UTC.
+ */
+export const formatDay = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });

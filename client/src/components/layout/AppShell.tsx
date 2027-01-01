@@ -6,10 +6,10 @@ import { DataProvider } from '../../features/subscriptions/data/DataProvider';
 import { AddSubscriptionProvider } from '../../features/subscriptions/AddSubscriptionProvider';
 
 import { Sidebar } from './Sidebar';
-import { TopBar } from './TopBar';
 import { MobileNav } from './MobileNav';
 import { DemoBanner } from './DemoBanner';
 import { OfflineBanner } from './OfflineBanner';
+import { FloatingAddButton } from '../../features/subscriptions/AddButtons';
 
 interface AppShellProps {
   mode: Mode;
@@ -43,7 +43,7 @@ function Frame() {
   }, [pathname]);
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[13rem_1fr]">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2 focus:text-fg focus:shadow-lg"
@@ -56,7 +56,6 @@ function Frame() {
       <div className="flex min-w-0 flex-col">
         <DemoBanner />
         <OfflineBanner />
-        <TopBar />
 
         <main
           id="main"
@@ -68,6 +67,7 @@ function Frame() {
         </main>
       </div>
 
+      <FloatingAddButton />
       <MobileNav />
     </div>
   );

@@ -16,21 +16,13 @@ import {
 
 import type { Subscription } from '../../types/subscription';
 
-type TrialSubscription = Omit<
-  Subscription,
-  'startDate' | 'renewalDate'
-> & {
-  startDate: Date;
-  renewalDate: Date;
-};
-
 type TrialActionSubscription = Pick<
   Subscription,
   '_id' | 'name'
 >;
 
 interface TrialCardProps {
-  subscription: TrialSubscription;
+  subscription: Subscription;
   daysLeft: number;
   onKeep: (subscription: TrialActionSubscription) => void;
   onCancel: (subscription: TrialActionSubscription) => void;

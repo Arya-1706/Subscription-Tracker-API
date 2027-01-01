@@ -2,87 +2,150 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root {
+/* Cherry Mocha — Tallyo */
+
+:root,
+.light {
   color-scheme: light;
 
-  --bg: #fff5ef;
-  --surface: #ffffff;
-  --surface-2: #fbe4d8;
-  --line: #e9cfc9;
+  --bg: #f8ece9;
+  --sidebar: #f6e8e5;
+  --surface: #fcf3ef;
+  --surface-2: #f3e3df;
+  --tile: #fff9f7;
 
-  --fg: #190019;
-  --muted: #854f6c;
+  --pill: #e6cec8;
+  --price: #f1dfda;
+  --line: #ebdcd8;
 
-  --primary: #522b5b;
-  --on-primary: #fbe4d8;
+  --fg: #280308;
+  --muted: #5e4245;
 
-  --brand-from: #854f6c;
-  --brand-to: #522b5b;
+  --primary: #75363d;
+  --primary-hover: #682c33;
+  --on-primary: #fff1ee;
+  --ring: #75363d;
 
-  --ring: #854f6c;
+  --chip: #f7dad8;
+  --chip-fg: #7a2630;
 
-  --danger: #b3261e;
-  --warn: #9a5b00;
-  --ok: #2e6b3a;
+  --bar: #d2a3a0;
+  --bar-active: #682c33;
 
-  --shadow: 0 8px 30px rgb(82 43 91 / 0.1);
+  --donut-1: #75363d;
+  --donut-2: #ce8688;
+  --donut-3: #c59285;
+  --donut-4: #e5bcaa;
 
-  --chart-1: #522b5b;
-  --chart-2: #854f6c;
-  --chart-3: #dfb6b2;
-  --chart-4: #2b124c;
-  --chart-5: #b88aa5;
+  --danger: #b42318;
+  --warn: #8a5300;
+  --ok: #2f6b3f;
+
+  --backdrop: #ead7d3;
+
+  --shadow-card:
+    0 1px 2px rgb(104 44 51 / 0.06),
+    0 8px 24px rgb(104 44 51 / 0.06);
+
+  /* Temporary compatibility aliases for existing components */
+  --brand-from: var(--primary);
+  --brand-to: var(--primary-hover);
+
+  --chart-1: var(--donut-1);
+  --chart-2: var(--donut-2);
+  --chart-3: var(--donut-3);
+  --chart-4: var(--donut-4);
+  --chart-5: var(--donut-2);
+
+  --shadow: var(--shadow-card);
 }
 
 .dark {
   color-scheme: dark;
 
-  --bg: #190019;
-  --surface: #2b124c;
-  --surface-2: #3a1a5c;
-  --line: #522b5b;
+  --bg: #311a1d;
+  --sidebar: #2a1417;
+  --surface: #3f2225;
+  --surface-2: #4a2b2e;
+  --tile: #4a2b2e;
 
-  --fg: #fbe4d8;
-  --muted: #dfb6b2;
+  --pill: #683741;
+  --price: #5a3335;
+  --line: #4d2d30;
 
-  --primary: #9a5f82;
-  --on-primary: #fbe4d8;
+  --fg: #fadbd6;
+  --muted: #d7bfbc;
 
-  --brand-from: #9a5f82;
-  --brand-to: #6a3a73;
+  --primary: #9c525a;
+  --primary-hover: #ab5c64;
+  --on-primary: #fff1ee;
+  --ring: #e4b9a6;
 
-  --ring: #dfb6b2;
+  --chip: #71353c;
+  --chip-fg: #f7c9c6;
 
-  --danger: #ff8a80;
-  --warn: #ffcc80;
-  --ok: #a5d6a7;
+  --bar: #894f56;
+  --bar-active: #ab5c64;
 
-  --shadow: 0 8px 30px rgb(0 0 0 / 0.35);
+  --donut-1: #9c525a;
+  --donut-2: #cd8285;
+  --donut-3: #c18a7d;
+  --donut-4: #e4b9a6;
 
-  --chart-1: #dfb6b2;
-  --chart-2: #9a5f82;
-  --chart-3: #fbe4d8;
-  --chart-4: #854f6c;
-  --chart-5: #b88aa5;
+  --danger: #ff9a8f;
+  --warn: #f5c26b;
+  --ok: #9fd3a5;
+
+  --backdrop: #241214;
+
+  --shadow-card:
+    0 1px 0 rgb(255 255 255 / 0.04) inset,
+    0 8px 24px rgb(0 0 0 / 0.3);
+
+  --brand-from: var(--primary);
+  --brand-to: var(--primary-hover);
+
+  --chart-1: var(--donut-1);
+  --chart-2: var(--donut-2);
+  --chart-3: var(--donut-3);
+  --chart-4: var(--donut-4);
+  --chart-5: var(--donut-2);
+
+  --shadow: var(--shadow-card);
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-sidebar: var(--sidebar);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-tile: var(--tile);
+
+  --color-pill: var(--pill);
+  --color-price: var(--price);
   --color-line: var(--line);
 
   --color-fg: var(--fg);
   --color-muted: var(--muted);
 
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
+
+  --color-chip: var(--chip);
+  --color-chip-fg: var(--chip-fg);
 
   --color-danger: var(--danger);
   --color-warn: var(--warn);
   --color-ok: var(--ok);
+  --color-backdrop: var(--backdrop);
 
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-brand: var(--primary);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display Variable", Georgia, "Times New Roman", serif;
+
+  --shadow-card: var(--shadow-card);
 }
 
 body {
@@ -91,18 +154,24 @@ body {
   font-family: var(--font-sans);
 }
 
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
-}
-
-.bg-brand {
-  background: linear-gradient(
-    135deg,
-    var(--brand-from),
-    var(--brand-to)
-  );
-  color: var(--on-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

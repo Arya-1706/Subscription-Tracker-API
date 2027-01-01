@@ -52,26 +52,32 @@ export function useDerived() {
   const { settings } = useProfile();
 
   return useMemo(() => {
-    const active = toCalcSubs(
-      (subs.data ?? []).filter((s) => s.status === 'active'),
+    const all = toCalcSubs(subs.data ?? []);
+
+    const active = all.filter(
+      (s) => s.status === 'active',
     );
 
     const summary = summarize(active, settings.currency);
 
+    // Keep original Subscription objects for UI components.
+    const trials = (subs.data ?? [])
+      .filter((s) => s.status === 'active' && s.isTrial)
+      .map((sub) => ({
+        sub,
+        daysLeft: daysUntil(new Date(sub.renewalDate)),
+      }))
+      .sort((a, b) => a.daysLeft - b.daysLeft);
+
     return {
+      all,
       active,
       summary,
       budget: budgetStatus(
         summary.monthlyTotal,
         settings.monthlyBudget,
       ),
-      trials: active
-        .filter((s) => s.isTrial)
-        .map((s) => ({
-          sub: s,
-          daysLeft: daysUntil(s.renewalDate),
-        }))
-        .sort((a, b) => a.daysLeft - b.daysLeft),
+      trials,
     };
   }, [subs.data, settings.currency, settings.monthlyBudget]);
 }
