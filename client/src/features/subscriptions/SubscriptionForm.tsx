@@ -23,16 +23,18 @@ import {
 interface SubscriptionFormProps {
   subscription?: Subscription;
   preset?: Preset;
+  initialTrial?: boolean;
   onSuccess: () => void;
   onCancel: () => void;
 }
 
 const inputClass =
-  'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary';
+  'w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-fg outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-ring';
 
 export function SubscriptionForm({
   subscription,
   preset,
+  initialTrial = false,
   onSuccess,
   onCancel,
 }: SubscriptionFormProps) {
@@ -61,7 +63,7 @@ export function SubscriptionForm({
       category: 'other',
       paymentMethod: '',
       startDate: todayUtcInput(),
-      isTrial: false,
+      isTrial: initialTrial,
       trialEndsAt: '',
       presetKey: '',
     },
@@ -80,7 +82,7 @@ export function SubscriptionForm({
           category: 'other',
           paymentMethod: '',
           startDate: todayUtcInput(),
-          isTrial: false,
+          isTrial: initialTrial,
           trialEndsAt: '',
           presetKey: '',
         };
@@ -97,7 +99,14 @@ export function SubscriptionForm({
     if (preset && !subscription) {
       setFocus('price');
     }
-  }, [subscription, preset, settings.currency, reset, setFocus]);
+  }, [
+    subscription,
+    preset,
+    initialTrial,
+    settings.currency,
+    reset,
+    setFocus,
+  ]);
 
   function selectPreset(key: string) {
     // Selecting "Choose a service" clears the preset identity.
@@ -181,7 +190,7 @@ export function SubscriptionForm({
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       {!isEditing && (
         <div className="space-y-2">
-          <label className="text-sm font-medium">
+          <label className="text-sm font-medium text-fg">
             Quick add a service
           </label>
 
@@ -204,7 +213,7 @@ export function SubscriptionForm({
       )}
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">
+        <label className="text-sm font-medium text-fg">
           Subscription name
         </label>
 
@@ -215,7 +224,7 @@ export function SubscriptionForm({
         />
 
         {errors.name && (
-          <p className="text-sm text-destructive">
+          <p className="text-sm text-danger">
             {errors.name.message}
           </p>
         )}
@@ -223,7 +232,7 @@ export function SubscriptionForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <label className="text-sm font-medium">
+          <label className="text-sm font-medium text-fg">
             Price
           </label>
 
@@ -237,14 +246,14 @@ export function SubscriptionForm({
           />
 
           {errors.price && (
-            <p className="text-sm text-destructive">
+            <p className="text-sm text-danger">
               {errors.price.message}
             </p>
           )}
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium">
+          <label className="text-sm font-medium text-fg">
             Currency
           </label>
 
@@ -272,7 +281,7 @@ export function SubscriptionForm({
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <label className="text-sm font-medium">
+          <label className="text-sm font-medium text-fg">
             Billing frequency
           </label>
 
@@ -285,7 +294,7 @@ export function SubscriptionForm({
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium">
+          <label className="text-sm font-medium text-fg">
             Category
           </label>
 
@@ -300,7 +309,7 @@ export function SubscriptionForm({
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">
+        <label className="text-sm font-medium text-fg">
           Payment method
         </label>
 
@@ -317,7 +326,7 @@ export function SubscriptionForm({
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">
+        <label className="text-sm font-medium text-fg">
           Start date
         </label>
 
@@ -328,7 +337,7 @@ export function SubscriptionForm({
         />
 
         {errors.startDate && (
-          <p className="text-sm text-destructive">
+          <p className="text-sm text-danger">
             {errors.startDate.message}
           </p>
         )}
@@ -339,17 +348,20 @@ export function SubscriptionForm({
           {...register('isTrial')}
           type="checkbox"
           id="isTrial"
-          className="size-4"
+          className="size-4 accent-primary"
         />
 
-        <label htmlFor="isTrial" className="text-sm font-medium">
+        <label
+          htmlFor="isTrial"
+          className="text-sm font-medium text-fg"
+        >
           This subscription has a free trial
         </label>
       </div>
 
       {isTrial && (
         <div className="space-y-2">
-          <label className="text-sm font-medium">
+          <label className="text-sm font-medium text-fg">
             Trial end date
           </label>
 
@@ -360,7 +372,7 @@ export function SubscriptionForm({
           />
 
           {errors.trialEndsAt && (
-            <p className="text-sm text-destructive">
+            <p className="text-sm text-danger">
               {errors.trialEndsAt.message}
             </p>
           )}
@@ -372,7 +384,7 @@ export function SubscriptionForm({
           type="button"
           onClick={onCancel}
           disabled={isSaving}
-          className="rounded-lg border border-border px-4 py-2 text-sm"
+          className="h-10 rounded-full border border-line px-4 text-sm font-medium text-fg transition hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
         >
           Cancel
         </button>
@@ -380,7 +392,7 @@ export function SubscriptionForm({
         <button
           type="submit"
           disabled={isSaving}
-          className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
+          className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
         >
           {isSaving
             ? 'Saving...'

@@ -1,13 +1,16 @@
 import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
-export function Skeleton({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+export function Skeleton({
+  className,
+  ...rest
+}: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       aria-hidden="true"
       className={cn(
-        'animate-pulse rounded-lg bg-surface-2',
-        className
+        'animate-pulse rounded-xl bg-surface-2',
+        className,
       )}
       {...rest}
     />

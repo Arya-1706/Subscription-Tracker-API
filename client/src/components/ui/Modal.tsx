@@ -23,17 +23,17 @@ export function Modal({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/45" />
 
         <Dialog.Content
           className={cn(
-            'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow)]',
-            className
+            'fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(92vw,34rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-3xl border border-line bg-surface p-6 shadow-card',
+            className,
           )}
         >
           <div className="mb-5 flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <Dialog.Title className="text-lg font-semibold">
+            <div className="min-w-0 space-y-1">
+              <Dialog.Title className="font-display text-xl font-semibold text-fg">
                 {title}
               </Dialog.Title>
 
@@ -46,7 +46,7 @@ export function Modal({
 
             <Dialog.Close
               aria-label="Close dialog"
-              className="rounded-full p-2 hover:bg-surface-2"
+              className="shrink-0 rounded-full p-2 text-muted transition-colors hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="size-4" />
             </Dialog.Close>

@@ -3,20 +3,20 @@ import { useSearchParams } from 'react-router-dom';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import {
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
   Clock,
 } from 'lucide-react';
 
 import { PageHeader } from '../../components/layout/PageHeader';
+import { ErrorState } from '../../components/ui/States';
+import { Skeleton } from '../../components/ui/Skeleton';
+
 import { useSubscriptions } from '../subscriptions/data/hooks';
 import { eventsBetween } from '../../lib/calc';
 import { monthGrid } from '../../lib/monthGrid';
-import {
-  money,
-  todayLocalDay,
-} from '../../lib/format';
+import { money, todayLocalDay } from '../../lib/format';
 import { toCalcSubs } from '../../lib/toCalc';
 
 import type { CalendarEvent } from '../../lib/calc';
@@ -55,8 +55,12 @@ export function CalendarPage() {
     today.format('YYYY-MM-DD'),
   );
 
-  const { data: subscriptions = [], isLoading, isError } =
-    useSubscriptions();
+  const {
+    data: subscriptions = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useSubscriptions();
 
   const dates = useMemo(
     () => monthGrid(month),
@@ -65,7 +69,7 @@ export function CalendarPage() {
 
   const events = useMemo(() => {
     const active = toCalcSubs(
-      subscriptions.filter((s) => s.status === 'active'),
+      subscriptions.filter((subscription) => subscription.status === 'active'),
     );
 
     const start = dates[0].toDate();
@@ -103,6 +107,8 @@ export function CalendarPage() {
       next.set('month', nextMonth);
       return next;
     });
+
+    setSelectedDate(`${nextMonth}-01`);
   };
 
   const goToToday = () => {
@@ -131,9 +137,11 @@ export function CalendarPage() {
     return (
       <>
         {pageHeader}
-        <p className="text-sm text-muted">
-          Loading your calendar...
-        </p>
+
+        <section className="space-y-6">
+          <Skeleton className="h-[30rem] rounded-2xl" />
+          <Skeleton className="h-48 rounded-2xl" />
+        </section>
       </>
     );
   }
@@ -142,14 +150,12 @@ export function CalendarPage() {
     return (
       <>
         {pageHeader}
-        <div className="rounded-2xl border border-danger/30 bg-surface p-6">
-          <h2 className="text-lg font-semibold text-fg">
-            Couldn't load your calendar
-          </h2>
-          <p className="mt-2 text-sm text-muted">
-            Please try refreshing the page.
-          </p>
-        </div>
+
+        <ErrorState
+          title="Couldn't load your calendar"
+          description="Something went wrong while fetching your subscription events. Please try again."
+          onRetry={() => void refetch()}
+        />
       </>
     );
   }
@@ -160,29 +166,22 @@ export function CalendarPage() {
 
       <div className="space-y-6">
         {/* Calendar */}
-        <section className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
+        <section className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-6">
           {/* Month navigation */}
           <div className="mb-6 flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2">
-              <CalendarDays
-                className="size-5 shrink-0 text-muted"
-                aria-hidden="true"
-              />
-
-              <h3
-                className="truncate text-lg font-semibold text-fg sm:text-xl"
-                aria-live="polite"
-              >
-                {monthTitle}
-              </h3>
-            </div>
+            <h2
+              className="truncate font-display text-xl font-semibold text-fg sm:text-2xl"
+              aria-live="polite"
+            >
+              {monthTitle}
+            </h2>
 
             <div className="flex shrink-0 items-center gap-1">
               <button
                 type="button"
                 onClick={() => changeMonth(-1)}
                 aria-label="Previous month"
-                className="flex size-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+                className="flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <ChevronLeft className="size-5" aria-hidden="true" />
               </button>
@@ -190,7 +189,7 @@ export function CalendarPage() {
               <button
                 type="button"
                 onClick={goToToday}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-surface-2"
+                className="rounded-full px-3 py-2 text-sm font-medium text-fg transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Today
               </button>
@@ -199,151 +198,137 @@ export function CalendarPage() {
                 type="button"
                 onClick={() => changeMonth(1)}
                 aria-label="Next month"
-                className="flex size-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+                className="flex size-10 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <ChevronRight className="size-5" aria-hidden="true" />
               </button>
             </div>
           </div>
 
-          {/* Calendar table */}
-          <div className="overflow-x-auto">
-            <table className="w-full table-fixed border-collapse">
-              <thead>
-                <tr>
-                  {WEEKDAYS.map((day) => (
-                    <th
-                      key={day}
-                      scope="col"
-                      className="pb-3 text-center text-xs font-medium text-muted sm:text-sm"
-                    >
-                      {day}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
+          {/* Weekday headings */}
+          <div className="grid grid-cols-7">
+            {WEEKDAYS.map((day) => (
+              <div
+                key={day}
+                className="pb-3 text-center text-xs font-medium text-muted sm:text-sm"
+              >
+                {day}
+              </div>
+            ))}
+          </div>
 
-              <tbody>
-                {Array.from({ length: 6 }, (_, week) => (
-                  <tr key={week}>
-                    {dates
-                      .slice(week * 7, week * 7 + 7)
-                      .map((date) => {
-                        const dateKey = date.format('YYYY-MM-DD');
-                        const dayEvents =
-                          eventsByDate.get(dateKey) ?? [];
+          {/* Calendar days */}
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">
+            {dates.map((date) => {
+              const dateKey = date.format('YYYY-MM-DD');
+              const dayEvents = eventsByDate.get(dateKey) ?? [];
 
-                        const renewals = dayEvents.filter(
-                          (event) => event.type === 'renewal',
-                        ).length;
+              const renewals = dayEvents.filter(
+                (event) => event.type === 'renewal',
+              ).length;
 
-                        const trials = dayEvents.filter(
-                          (event) => event.type === 'trial-end',
-                        ).length;
+              const trials = dayEvents.filter(
+                (event) => event.type === 'trial-end',
+              ).length;
 
-                        const isCurrentMonth =
-                          date.format('YYYY-MM') === month;
+              const isCurrentMonth =
+                date.format('YYYY-MM') === month;
 
-                        const selected = dateKey === selectedDate;
-                        const currentDay = isToday(date);
+              const selected = dateKey === selectedDate;
+              const currentDay = isToday(date);
 
-                        const eventDescription = [
-                          renewals > 0
-                            ? `${renewals} renewals`
-                            : '',
-                          trials > 0
-                            ? `${trials} trial endings`
-                            : '',
-                        ]
-                          .filter(Boolean)
-                          .join(', ');
+              const eventDescription = [
+                renewals > 0 ? `${renewals} renewals` : '',
+                trials > 0 ? `${trials} trial endings` : '',
+              ]
+                .filter(Boolean)
+                .join(', ');
 
-                        const ariaLabel = [
-                          date.format('D MMMM'),
-                          eventDescription,
-                        ]
-                          .filter(Boolean)
-                          .join(', ');
+              const ariaLabel = [
+                date.format('D MMMM YYYY'),
+                eventDescription,
+              ]
+                .filter(Boolean)
+                .join(', ');
 
-                        return (
-                          <td
-                            key={dateKey}
-                            className="border-t border-line p-0.5 sm:p-1"
-                          >
-                            <button
-                              type="button"
-                              onClick={() => setSelectedDate(dateKey)}
-                              aria-label={ariaLabel}
-                              aria-pressed={selected}
-                              aria-current={
-                                currentDay ? 'date' : undefined
-                              }
-                              className={[
-                                'flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-xl py-2 transition-colors sm:min-h-20',
-                                isCurrentMonth
-                                  ? 'text-fg'
-                                  : 'text-muted opacity-40',
-                                selected
-                                  ? 'bg-primary/10 ring-2 ring-primary'
-                                  : 'hover:bg-surface-2',
-                                currentDay && !selected
-                                  ? 'ring-1 ring-primary'
-                                  : '',
-                              ].join(' ')}
-                            >
-                              <span className="text-sm font-medium tabular-nums">
-                                {date.format('D')}
-                              </span>
+              return (
+                <button
+                  key={dateKey}
+                  type="button"
+                  onClick={() => setSelectedDate(dateKey)}
+                  aria-label={ariaLabel}
+                  aria-pressed={selected}
+                  aria-current={currentDay ? 'date' : undefined}
+                  className={[
+                    'flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-xl py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-20',
+                    isCurrentMonth
+                      ? 'text-fg'
+                      : 'text-muted opacity-40',
+                    selected
+                      ? 'bg-pill text-fg ring-2 ring-primary'
+                      : 'hover:bg-surface-2',
+                    currentDay && !selected
+                      ? 'ring-1 ring-primary'
+                      : '',
+                  ].join(' ')}
+                >
+                  <span className="text-sm font-medium tabular-nums">
+                    {date.format('D')}
+                  </span>
 
-                              <span
-                                className="flex min-h-2 items-center gap-1"
-                                aria-hidden="true"
-                              >
-                                {renewals > 0 && (
-                                  <span className="size-1.5 rounded-full bg-primary" />
-                                )}
+                  <span
+                    className="flex min-h-2 items-center gap-1"
+                    aria-hidden="true"
+                  >
+                    {renewals > 0 && (
+                      <span className="size-1.5 rounded-full bg-primary" />
+                    )}
 
-                                {trials > 0 && (
-                                  <span className="size-1.5 rotate-45 rounded-[1px] bg-warning" />
-                                )}
-                              </span>
-                            </button>
-                          </td>
-                        );
-                      })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    {trials > 0 && (
+                      <span className="size-1.5 rounded-full bg-warning" />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Legend */}
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-4">
             <div className="flex items-center gap-2 text-xs text-muted">
-              <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
+              <span
+                className="size-2 rounded-full bg-primary"
+                aria-hidden="true"
+              />
               Renewals
             </div>
 
             <div className="flex items-center gap-2 text-xs text-muted">
-              <span className="size-2 rotate-45 rounded-[1px] bg-warning" aria-hidden="true" />
+              <span
+                className="size-2 rounded-full bg-warning"
+                aria-hidden="true"
+              />
               Trial endings
             </div>
 
             <div className="flex items-center gap-2 text-xs text-muted">
-              <span className="size-2 rounded-full ring-1 ring-primary" aria-hidden="true" />
+              <span
+                className="size-2 rounded-full ring-1 ring-primary"
+                aria-hidden="true"
+              />
               Today
             </div>
           </div>
         </section>
 
         {/* Selected day details */}
-        <section className="space-y-4">
-          <div>
-            <h3 className="text-lg font-semibold text-fg">
+        <section className="rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-6">
+          <div className="mb-5">
+            <h2 className="font-display text-xl font-semibold text-fg">
               {dayjs
                 .utc(selectedDate)
                 .format('dddd, D MMMM YYYY')}
-            </h3>
+            </h2>
 
             <p className="mt-1 text-sm text-muted">
               {selectedEvents.length === 0
@@ -360,18 +345,25 @@ export function CalendarPage() {
                 return (
                   <article
                     key={`${event.subscriptionId}-${event.date}`}
-                    className="flex items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4"
+                    className="flex items-center justify-between gap-4 rounded-xl border border-line bg-surface-2 p-4"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-2">
+                      <div
+                        className={[
+                          'flex size-10 shrink-0 items-center justify-center rounded-xl',
+                          isTrial
+                            ? 'bg-warning/10 text-warning'
+                            : 'bg-primary/10 text-primary',
+                        ].join(' ')}
+                      >
                         {isTrial ? (
                           <Clock
-                            className="size-5 text-warning"
+                            className="size-5"
                             aria-hidden="true"
                           />
                         ) : (
                           <CalendarDays
-                            className="size-5 text-primary"
+                            className="size-5"
                             aria-hidden="true"
                           />
                         )}
@@ -398,7 +390,7 @@ export function CalendarPage() {
               })}
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-line bg-surface p-8 text-center">
+            <div className="rounded-xl border border-dashed border-line bg-surface-2 px-6 py-8 text-center">
               <CalendarDays
                 className="mx-auto size-8 text-muted"
                 aria-hidden="true"

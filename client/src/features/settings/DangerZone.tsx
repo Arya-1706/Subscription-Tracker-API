@@ -57,7 +57,7 @@ export function DangerZone() {
     <>
       <Card className="border-danger/40">
         <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-xl bg-danger/10">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-danger/10">
             <AlertTriangle
               className="size-5 text-danger"
               aria-hidden="true"
@@ -65,7 +65,7 @@ export function DangerZone() {
           </div>
 
           <div>
-            <h3 className="font-semibold text-danger">
+            <h3 className="font-display text-lg text-danger">
               Danger zone
             </h3>
             <p className="text-sm text-muted">
@@ -74,11 +74,12 @@ export function DangerZone() {
           </div>
         </div>
 
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-4 border-t border-danger/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-medium text-fg">
               Delete account
             </p>
+
             <p className="mt-1 text-sm text-muted">
               This action is permanent and cannot be undone.
             </p>
@@ -87,7 +88,7 @@ export function DangerZone() {
           <button
             type="button"
             onClick={() => setConfirmOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-danger px-4 py-2.5 text-sm font-semibold text-danger transition hover:bg-danger/5"
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-danger px-4 text-sm font-semibold text-danger transition hover:bg-danger/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
           >
             <Trash2 className="size-4" aria-hidden="true" />
             Delete account
@@ -121,7 +122,7 @@ export function DangerZone() {
             onChange={(event) => setConfirmation(event.target.value)}
             placeholder="DELETE"
             autoComplete="off"
-            className="w-full rounded-xl border border-line bg-bg px-4 py-3 text-fg outline-none focus:border-danger focus:ring-2 focus:ring-danger/20"
+            className="h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-fg outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-danger focus-visible:ring-offset-2"
           />
         </div>
       </ConfirmDialog>

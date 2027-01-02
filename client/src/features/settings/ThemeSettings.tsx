@@ -6,25 +6,21 @@ import { useTheme, type Theme } from '@/app/ThemeProvider';
 const THEMES: {
   value: Theme;
   label: string;
-  description: string;
   icon: typeof Sun;
 }[] = [
   {
     value: 'light',
     label: 'Light',
-    description: 'A bright, clean appearance.',
     icon: Sun,
   },
   {
     value: 'dark',
     label: 'Dark',
-    description: 'A darker appearance for low-light environments.',
     icon: Moon,
   },
   {
     value: 'system',
     label: 'System',
-    description: 'Automatically follow your device settings.',
     icon: Monitor,
   },
 ];
@@ -35,14 +31,17 @@ export function ThemeSettings() {
   return (
     <Card>
       <div>
-        <h3 className="font-semibold text-fg">Appearance</h3>
+        <h3 className="font-display text-lg text-fg">
+          Appearance
+        </h3>
+
         <p className="mt-1 text-sm text-muted">
           Customize how Tallyo looks.
         </p>
       </div>
 
       <div
-        className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3"
+        className="mt-5 inline-flex w-full max-w-md rounded-full border border-line bg-surface-2 p-1"
         role="radiogroup"
         aria-label="Choose appearance"
       >
@@ -57,28 +56,18 @@ export function ThemeSettings() {
               role="radio"
               aria-checked={selected}
               onClick={() => setTheme(option.value)}
-              className={`flex items-start gap-3 rounded-xl border p-4 text-left transition ${
+              className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-full px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                 selected
-                  ? 'border-primary bg-primary/5 ring-2 ring-primary/20'
-                  : 'border-line hover:bg-surface-2'
+                  ? 'bg-pill text-fg shadow-sm'
+                  : 'text-muted hover:text-fg'
               }`}
             >
               <Icon
-                className={`mt-0.5 size-5 shrink-0 ${
-                  selected ? 'text-primary' : 'text-muted'
-                }`}
+                className="size-4 shrink-0"
                 aria-hidden="true"
               />
 
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-fg">
-                  {option.label}
-                </p>
-
-                <p className="mt-1 text-xs text-muted">
-                  {option.description}
-                </p>
-              </div>
+              {option.label}
             </button>
           );
         })}

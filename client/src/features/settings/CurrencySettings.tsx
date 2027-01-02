@@ -3,6 +3,7 @@ import { Coins, Info } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Card } from '@/components/ui/Card';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 import {
   useProfile,
@@ -51,9 +52,10 @@ export function CurrencySettings() {
   if (isLoading) {
     return (
       <Card>
-        <p className="text-sm text-muted">
-          Loading currency preferences...
-        </p>
+        <div className="space-y-4">
+          <Skeleton className="h-7 w-36" />
+          <Skeleton className="h-11 w-full" />
+        </div>
       </Card>
     );
   }
@@ -61,7 +63,7 @@ export function CurrencySettings() {
   if (isError) {
     return (
       <Card>
-        <p className="text-sm text-danger">
+        <p className="text-sm text-danger" role="alert">
           Couldn't load currency preferences.
         </p>
       </Card>
@@ -79,7 +81,9 @@ export function CurrencySettings() {
         </div>
 
         <div>
-          <h3 className="font-semibold text-fg">Currency</h3>
+          <h3 className="font-display text-lg text-fg">
+            Currency
+          </h3>
           <p className="text-sm text-muted">
             Choose your preferred display currency.
           </p>
@@ -87,10 +91,10 @@ export function CurrencySettings() {
       </div>
 
       <div className="mt-5 space-y-4">
-        <div>
+        <div className="space-y-2">
           <label
             htmlFor="preferred-currency"
-            className="mb-1.5 block text-sm font-medium text-fg"
+            className="block text-sm font-medium text-fg"
           >
             Preferred currency
           </label>
@@ -101,7 +105,7 @@ export function CurrencySettings() {
             onChange={(event) =>
               setCurrency(event.target.value as Currency)
             }
-            className="w-full rounded-xl border border-line bg-bg px-4 py-3 text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-fg outline-none transition focus-visible:ring-2 focus-visible:ring-ring"
           >
             {CURRENCIES.map((item) => (
               <option key={item.value} value={item.value}>
@@ -117,7 +121,7 @@ export function CurrencySettings() {
             aria-hidden="true"
           />
 
-          <p className="text-sm text-muted">
+          <p className="text-sm leading-6 text-muted">
             Changing your preferred currency changes which
             subscriptions are counted in your spending totals.
             Subscriptions in other currencies are excluded rather
@@ -132,7 +136,7 @@ export function CurrencySettings() {
             updateProfile.isPending ||
             currency === settings.currency
           }
-          className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {updateProfile.isPending
             ? 'Saving...'

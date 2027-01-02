@@ -16,7 +16,7 @@ export function DemoAccountCard() {
           </div>
 
           <div>
-            <h3 className="font-semibold text-fg">
+            <h3 className="font-display text-lg text-fg">
               Enjoying the demo?
             </h3>
 
@@ -29,7 +29,7 @@ export function DemoAccountCard() {
 
         <Link
           to="/sign-up"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90"
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           Create free account
           <ArrowRight className="size-4" aria-hidden="true" />

@@ -13,7 +13,7 @@ export function BudgetDonut({
 
   const color = {
     none: 'var(--line)',
-    ok: 'var(--chart-2)',
+    ok: 'var(--primary)',
     warning: 'var(--warn)',
     over: 'var(--danger)',
   }[level];
@@ -21,7 +21,7 @@ export function BudgetDonut({
   return (
     <svg
       viewBox="0 0 128 128"
-      className="size-36"
+      className="size-36 shrink-0"
       role="img"
       aria-label={
         level === 'none'
@@ -29,6 +29,7 @@ export function BudgetDonut({
           : `${percent} percent of your monthly budget used`
       }
     >
+      {/* Remaining budget */}
       <circle
         cx="64"
         cy="64"
@@ -38,6 +39,7 @@ export function BudgetDonut({
         strokeWidth="12"
       />
 
+      {/* Spent budget */}
       <circle
         cx="64"
         cy="64"
@@ -47,13 +49,12 @@ export function BudgetDonut({
         strokeWidth="12"
         strokeLinecap="round"
         strokeDasharray={circumference}
-        strokeDashoffset={
-          circumference * (1 - shown / 100)
-        }
+        strokeDashoffset={circumference * (1 - shown / 100)}
         transform="rotate(-90 64 64)"
         className="transition-[stroke-dashoffset] duration-700"
       />
 
+      {/* Percentage */}
       <text
         x="64"
         y="70"

@@ -22,10 +22,10 @@ export function CategoryBudgetList({
 }: CategoryBudgetListProps) {
   if (categories.length === 0) {
     return (
-      <Card>
-        <h3 className="font-semibold text-fg">
+      <Card className="h-full">
+        <h2 className="font-display text-lg font-semibold text-fg">
           Spending by category
-        </h3>
+        </h2>
 
         <p className="mt-3 text-sm text-muted">
           No paid active subscriptions to break down yet.
@@ -35,18 +35,18 @@ export function CategoryBudgetList({
   }
 
   return (
-    <Card>
+    <Card className="h-full">
       <div>
-        <h3 className="font-semibold text-fg">
+        <h2 className="font-display text-lg font-semibold text-fg">
           Spending by category
-        </h3>
+        </h2>
 
         <p className="mt-1 text-sm text-muted">
           Monthly subscription costs across your categories.
         </p>
       </div>
 
-      <div className="mt-6 space-y-5">
+      <div className="mt-6 space-y-6">
         {categories.map(({ category, monthly }) => {
           const percent =
             budget > 0
@@ -62,13 +62,21 @@ export function CategoryBudgetList({
                   {formatCategory(category)}
                 </span>
 
-                <span className="text-sm tabular-nums text-muted">
-                  {money(monthly, currency)}
-                </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <span className="text-sm font-medium tabular-nums text-fg">
+                    {money(monthly, currency)}
+                  </span>
+
+                  {budget > 0 && (
+                    <span className="text-xs tabular-nums text-muted">
+                      {Math.round(percent)}%
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div
-                className="h-2 overflow-hidden rounded-full bg-surface-2"
+                className="h-2 overflow-hidden rounded-full bg-bar"
                 role="progressbar"
                 aria-label={`${formatCategory(category)} spending as a share of monthly budget`}
                 aria-valuemin={0}
@@ -80,19 +88,13 @@ export function CategoryBudgetList({
                   style={{ width: `${progress}%` }}
                 />
               </div>
-
-              {budget > 0 && (
-                <p className="mt-1 text-right text-xs text-muted">
-                  {Math.round(percent)}% of total budget
-                </p>
-              )}
             </div>
           );
         })}
       </div>
 
       {budget <= 0 && (
-        <p className="mt-5 text-xs text-muted">
+        <p className="mt-6 border-t border-line pt-4 text-xs text-muted">
           Set a monthly budget to see category-wise progress.
         </p>
       )}

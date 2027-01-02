@@ -17,7 +17,7 @@ export const Field = forwardRef<HTMLInputElement, Props>(
       <div className="space-y-1.5">
         <label
           htmlFor={inputId}
-          className="text-sm font-medium"
+          className="text-sm font-medium text-fg"
         >
           {label}
         </label>
@@ -28,8 +28,9 @@ export const Field = forwardRef<HTMLInputElement, Props>(
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? note : undefined}
           className={cn(
-            'h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm placeholder:text-muted/70',
-            error && 'border-danger',
+            'h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-fg placeholder:text-muted outline-none transition-colors',
+            'focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20',
+            error && 'border-danger focus-visible:border-danger focus-visible:ring-danger/20',
             className
           )}
           {...rest}

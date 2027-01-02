@@ -12,6 +12,7 @@ import {
 
 import { BRANDS } from '@/lib/brands.generated';
 import { cn } from '@/lib/cn';
+import { useResolvedTheme } from '@/app/ThemeScope';
 
 const GENERIC: Record<string, LucideIcon> = {
   gym: Dumbbell,
@@ -25,7 +26,6 @@ const GENERIC: Record<string, LucideIcon> = {
   gamepass: Gamepad2,
 };
 
-// Consistent accent colours for services without generated SVG logos.
 const GENERIC_COLORS: Record<string, string> = {
   gym: '#E07A3F',
   news: '#64748B',
@@ -37,6 +37,41 @@ const GENERIC_COLORS: Record<string, string> = {
   linkedin: '#0A66C2',
   gamepass: '#107C10',
 };
+
+function channel(value: number) {
+  const normalized = value / 255;
+
+  return normalized <= 0.03928
+    ? normalized / 12.92
+    : ((normalized + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance(hex: string) {
+  const value = hex.replace('#', '');
+
+  const [r, g, b] = [0, 2, 4].map((index) =>
+    channel(parseInt(value.slice(index, index + 2), 16)),
+  ) as [number, number, number];
+
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function brandColor(hex: string, theme: 'light' | 'dark') {
+  const color = `#${hex}`;
+  const brightness = luminance(color);
+
+  // Keep dark logos visible on dark tiles.
+  if (theme === 'dark' && brightness < 0.08) {
+    return 'var(--fg)';
+  }
+
+  // Keep very pale logos visible on light tiles.
+  if (theme === 'light' && brightness > 0.85) {
+    return 'var(--fg)';
+  }
+
+  return color;
+}
 
 interface BrandLogoProps {
   presetKey?: string;
@@ -53,6 +88,8 @@ export function BrandLogo({
   bare = false,
   className,
 }: BrandLogoProps) {
+  const theme = useResolvedTheme();
+
   const brand = presetKey ? BRANDS[presetKey] : undefined;
   const Generic = presetKey ? GENERIC[presetKey] : undefined;
 
@@ -73,7 +110,7 @@ export function BrandLogo({
           viewBox="0 0 24 24"
           width={inner}
           height={inner}
-          fill={`#${brand.hex}`}
+          fill={brandColor(brand.hex, theme)}
         >
           <path d={brand.path} />
         </svg>
@@ -83,7 +120,7 @@ export function BrandLogo({
           height={inner}
           strokeWidth={1.75}
           style={{
-            color: GENERIC_COLORS[presetKey ?? ''] ?? 'var(--fg)',
+            color: GENERIC_COLORS[presetKey!] ?? 'currentColor',
           }}
         />
       ) : (

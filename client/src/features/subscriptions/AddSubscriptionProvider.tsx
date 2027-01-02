@@ -11,10 +11,18 @@ import type { Preset } from '../../lib/presets';
 import { Modal } from '../../components/ui/Modal';
 import { SubscriptionForm } from './SubscriptionForm';
 
+interface AddSubscriptionOptions {
+  preset?: Preset;
+  trial?: boolean;
+}
+
+type OpenAddArgument = Preset | AddSubscriptionOptions;
+
 interface AddSubscriptionContextValue {
   isOpen: boolean;
   preset: Preset | undefined;
-  openAdd: (preset?: Preset) => void;
+  initialTrial: boolean;
+  openAdd: (options?: OpenAddArgument) => void;
   closeAdd: () => void;
 }
 
@@ -28,20 +36,35 @@ export function AddSubscriptionProvider({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [preset, setPreset] = useState<Preset | undefined>();
+  const [initialTrial, setInitialTrial] = useState(false);
 
-  const openAdd = useCallback((selectedPreset?: Preset) => {
-    setPreset(selectedPreset);
+  const openAdd = useCallback((options?: OpenAddArgument) => {
+    if (options && 'key' in options) {
+      setPreset(options);
+      setInitialTrial(false);
+    } else {
+      setPreset(options?.preset);
+      setInitialTrial(options?.trial ?? false);
+    }
+
     setIsOpen(true);
   }, []);
 
   const closeAdd = useCallback(() => {
     setIsOpen(false);
     setPreset(undefined);
+    setInitialTrial(false);
   }, []);
 
   const value = useMemo(
-    () => ({ isOpen, preset, openAdd, closeAdd }),
-    [isOpen, preset, openAdd, closeAdd],
+    () => ({
+      isOpen,
+      preset,
+      initialTrial,
+      openAdd,
+      closeAdd,
+    }),
+    [isOpen, preset, initialTrial, openAdd, closeAdd],
   );
 
   return (
@@ -58,6 +81,7 @@ export function AddSubscriptionProvider({
       >
         <SubscriptionForm
           preset={preset}
+          initialTrial={initialTrial}
           onSuccess={closeAdd}
           onCancel={closeAdd}
         />

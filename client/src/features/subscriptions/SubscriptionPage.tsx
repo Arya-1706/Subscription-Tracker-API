@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { BrandLogo } from '../../components/BrandLogo';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { EmptyState, ErrorState } from '../../components/ui/States';
 import { Modal } from '../../components/ui/Modal';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { PageHeader } from '../../components/layout/PageHeader';
@@ -46,7 +47,7 @@ type PendingAction = {
 };
 
 export function SubscriptionPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { openAdd } = useAddSubscription();
 
   const [editingSubscription, setEditingSubscription] =
@@ -101,6 +102,10 @@ export function SubscriptionPage() {
     status !== 'all' ||
     category !== 'all';
 
+  const clearFilters = () => {
+    setSearchParams({}, { replace: true });
+  };
+
   const closeConfirmation = () => setPendingAction(null);
 
   const confirmAction = () => {
@@ -135,9 +140,11 @@ export function SubscriptionPage() {
         {pageHeader}
 
         <section className="space-y-6">
+          <Skeleton className="h-36 rounded-2xl" />
+
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 6 }).map((_, index) => (
-              <Skeleton key={index} className="h-44 rounded-xl" />
+              <Skeleton key={index} className="h-44 rounded-2xl" />
             ))}
           </div>
         </section>
@@ -150,20 +157,11 @@ export function SubscriptionPage() {
       <>
         {pageHeader}
 
-        <section className="rounded-xl border border-danger/30 bg-surface p-6">
-          <h2 className="font-semibold text-fg">
-            Couldn't load subscriptions
-          </h2>
-
-          <p className="mt-1 text-sm text-muted">
-            Something went wrong while fetching your subscriptions.
-            Please try again.
-          </p>
-
-          <Button className="mt-4" onClick={() => void refetch()}>
-            Retry
-          </Button>
-        </section>
+        <ErrorState
+          title="Couldn't load subscriptions"
+          description="Something went wrong while fetching your subscriptions. Please try again."
+          onRetry={() => void refetch()}
+        />
       </>
     );
   }
@@ -194,59 +192,51 @@ export function SubscriptionPage() {
               />
             ))}
           </div>
-        ) : (
-          <div className="rounded-xl border border-dashed border-line bg-surface p-8 text-center">
-            <h3 className="font-semibold text-fg">
-              {hasFilters
-                ? 'No matching subscriptions'
-                : 'No subscriptions yet'}
-            </h3>
-
-            <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-              {hasFilters
-                ? 'Try changing your search or filters to find what you are looking for.'
-                : 'Add your first subscription to start tracking recurring payments and renewal dates.'}
-            </p>
-
-            {hasFilters ? (
-              <Button
-                variant="outline"
-                className="mt-4"
-                onClick={() => window.location.assign(window.location.pathname)}
-              >
+        ) : hasFilters ? (
+          <EmptyState
+            title="No matching subscriptions"
+            description="Try changing your search or filters to find what you are looking for."
+            action={
+              <Button variant="outline" onClick={clearFilters}>
                 Clear filters
               </Button>
-            ) : (
-              <div className="mt-6 space-y-4">
+            }
+          />
+        ) : (
+          <div className="space-y-6">
+            <EmptyState
+              title="No subscriptions yet"
+              description="Add your first subscription to start tracking recurring payments and renewal dates."
+              action={
                 <Button onClick={() => openAdd()}>
                   Add your first subscription
                 </Button>
+              }
+            />
 
-                <div>
-                  <p className="mb-3 text-sm font-medium text-muted">
-                    Or get started with a popular service
-                  </p>
+            <div className="rounded-2xl border border-line bg-surface p-5">
+              <p className="mb-4 text-center text-sm font-medium text-muted">
+                Or get started with a popular service
+              </p>
 
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {PRESETS.map((preset) => (
-                      <button
-                        key={preset.key}
-                        type="button"
-                        onClick={() => openAdd(preset)}
-                        className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-sm font-medium text-fg transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <BrandLogo
-                          presetKey={preset.key}
-                          name={preset.name}
-                          size={24}
-                        />
-                        {preset.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+              <div className="flex flex-wrap justify-center gap-2">
+                {PRESETS.map((preset) => (
+                  <button
+                    key={preset.key}
+                    type="button"
+                    onClick={() => openAdd(preset)}
+                    className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-sm font-medium text-fg transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <BrandLogo
+                      presetKey={preset.key}
+                      name={preset.name}
+                      size={24}
+                    />
+                    {preset.name}
+                  </button>
+                ))}
               </div>
-            )}
+            </div>
           </div>
         )}
       </section>

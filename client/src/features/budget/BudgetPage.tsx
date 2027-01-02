@@ -7,7 +7,10 @@ import {
 } from 'lucide-react';
 
 import { Card } from '@/components/ui/Card';
+import { ErrorState } from '@/components/ui/States';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { PageHeader } from '@/components/layout/PageHeader';
+
 import { BudgetDonut } from './BudgetDonut';
 import { CategoryBudgetList } from './CategoryBudgetList';
 
@@ -78,14 +81,17 @@ export function BudgetPage() {
     none: {
       icon: Info,
       text: 'Set a monthly budget to track your spending.',
+      color: 'text-muted',
     },
     ok: {
       icon: CheckCircle2,
       text: `You are at ${budget.percent}% of your budget.`,
+      color: 'text-ok',
     },
     warning: {
       icon: AlertCircle,
       text: `You are at ${budget.percent}% of your budget.`,
+      color: 'text-warn',
     },
     over: {
       icon: AlertCircle,
@@ -93,6 +99,7 @@ export function BudgetPage() {
         budget.spent - budget.budget,
         summary.currency,
       )}.`,
+      color: 'text-danger',
     },
   }[budget.level];
 
@@ -109,7 +116,11 @@ export function BudgetPage() {
     return (
       <>
         {pageHeader}
-        <p className="text-sm text-muted">Loading your budget...</p>
+
+        <div className="grid gap-6 xl:grid-cols-2">
+          <Skeleton className="h-[28rem] rounded-2xl" />
+          <Skeleton className="h-[28rem] rounded-2xl" />
+        </div>
       </>
     );
   }
@@ -118,11 +129,11 @@ export function BudgetPage() {
     return (
       <>
         {pageHeader}
-        <Card>
-          <p className="text-sm text-danger">
-            Couldn't load your budget. Please try again.
-          </p>
-        </Card>
+
+        <ErrorState
+          title="Couldn't load your budget"
+          description="Something went wrong while fetching your budget information. Please try again."
+        />
       </>
     );
   }
@@ -132,134 +143,146 @@ export function BudgetPage() {
       {pageHeader}
 
       <div className="space-y-6">
-        <Card>
-          <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-surface-2">
-              <Wallet
-                className="size-5 text-primary"
-                aria-hidden="true"
-              />
-            </div>
-
-            <div>
-              <h3 className="font-semibold text-fg">
-                Monthly budget
-              </h3>
-              <p className="text-sm text-muted">
-                Set your preferred monthly spending limit.
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={saveBudget} className="mt-5 space-y-3">
-            <label
-              htmlFor="monthly-budget"
-              className="block text-sm font-medium text-fg"
-            >
-              Budget amount ({summary.currency})
-            </label>
-
-            <input
-              id="monthly-budget"
-              type="number"
-              min="0"
-              step="0.01"
-              value={amount}
-              onChange={(event) => setAmountDraft(event.target.value)}
-              placeholder="Enter monthly budget"
-              className="w-full rounded-xl border border-line bg-bg px-4 py-3 text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
-            />
-
-            {error && (
-              <p role="alert" className="text-sm text-danger">
-                {error}
-              </p>
-            )}
-
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="submit"
-                disabled={updateProfile.isPending}
-                className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {updateProfile.isPending ? 'Saving...' : 'Save budget'}
-              </button>
-
-              <button
-                type="button"
-                onClick={removeBudget}
-                disabled={
-                  updateProfile.isPending ||
-                  settings.monthlyBudget === 0
-                }
-                className="rounded-xl border border-line px-5 py-2.5 text-sm font-medium text-fg transition hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Remove budget
-              </button>
-            </div>
-
-            <p className="text-xs text-muted">
-              Enter 0 or leave the field empty to have no monthly budget.
-            </p>
-          </form>
-        </Card>
-
-        <Card>
-          <div>
-            <h3 className="font-semibold text-fg">
-              Budget overview
-            </h3>
-            <p className="mt-1 text-sm text-muted">
-              Your monthly subscription spending.
-            </p>
-          </div>
-
-          <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row sm:justify-between">
-            <BudgetDonut
-              percent={budget.percent}
-              level={budget.level}
-            />
-
-            <div className="w-full space-y-3 sm:flex-1">
-              <div>
-                <p className="text-sm text-muted">Monthly spending</p>
-                <p className="mt-1 text-2xl font-bold text-fg">
-                  {money(summary.monthlyTotal, summary.currency)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-sm text-muted">Monthly budget</p>
-                <p className="mt-1 text-lg font-semibold text-fg">
-                  {budget.budget > 0
-                    ? money(budget.budget, summary.currency)
-                    : 'Not set'}
-                </p>
-              </div>
-
-              <div className="flex items-start gap-2 text-sm" role="status">
-                <StatusIcon
-                  className="mt-0.5 size-4 shrink-0 text-muted"
+        {/* Budget and donut */}
+        <div className="grid items-start gap-6 xl:grid-cols-2">
+          <Card className="h-full">
+            <div className="flex items-center gap-3">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Wallet
+                  className="size-5"
                   aria-hidden="true"
                 />
-                <p className="text-muted">{status.text}</p>
+              </div>
+
+              <div>
+                <h2 className="font-display text-lg font-semibold text-fg">
+                  Monthly budget
+                </h2>
+
+                <p className="text-sm text-muted">
+                  Set your preferred monthly spending limit.
+                </p>
               </div>
             </div>
-          </div>
-        </Card>
 
-        <CategoryBudgetList
-          categories={summary.byCategory}
-          budget={budget.budget}
-          currency={summary.currency}
-        />
+            <form onSubmit={saveBudget} className="mt-6 space-y-3">
+              <label
+                htmlFor="monthly-budget"
+                className="block text-sm font-medium text-fg"
+              >
+                Budget amount ({summary.currency})
+              </label>
 
+              <input
+                id="monthly-budget"
+                type="number"
+                min="0"
+                step="0.01"
+                value={amount}
+                onChange={(event) => setAmountDraft(event.target.value)}
+                placeholder="Enter monthly budget"
+                className="h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-fg outline-none transition placeholder:text-muted focus-visible:ring-2 focus-visible:ring-ring"
+              />
+
+              {error && (
+                <p role="alert" className="text-sm text-danger">
+                  {error}
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="submit"
+                  disabled={updateProfile.isPending}
+                  className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-medium text-on-primary transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {updateProfile.isPending ? 'Saving...' : 'Save budget'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={removeBudget}
+                  disabled={
+                    updateProfile.isPending ||
+                    settings.monthlyBudget === 0
+                  }
+                  className="inline-flex h-10 items-center justify-center rounded-full border border-line bg-surface px-5 text-sm font-medium text-fg transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Remove budget
+                </button>
+              </div>
+
+              <p className="text-xs text-muted">
+                Enter 0 or leave the field empty to have no monthly budget.
+              </p>
+            </form>
+
+            <div className="mt-7 border-t border-line pt-6">
+              <h3 className="font-display text-lg font-semibold text-fg">
+                Budget overview
+              </h3>
+
+              <div className="mt-5 flex flex-col items-center gap-5 sm:flex-row">
+                <BudgetDonut
+                  percent={budget.percent}
+                  level={budget.level}
+                />
+
+                <div className="w-full space-y-4">
+                  <div>
+                    <p className="text-sm text-muted">
+                      Monthly spending
+                    </p>
+
+                    <p className="mt-1 font-display text-2xl font-semibold text-fg">
+                      {money(summary.monthlyTotal, summary.currency)}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-sm text-muted">
+                      Monthly budget
+                    </p>
+
+                    <p className="mt-1 text-lg font-semibold text-fg">
+                      {budget.budget > 0
+                        ? money(budget.budget, summary.currency)
+                        : 'Not set'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                className={`mt-5 flex items-start gap-2 rounded-xl bg-surface-2 p-3 text-sm ${status.color}`}
+                role="status"
+              >
+                <StatusIcon
+                  className="mt-0.5 size-4 shrink-0"
+                  aria-hidden="true"
+                />
+
+                <p>{status.text}</p>
+              </div>
+            </div>
+          </Card>
+
+          {/* Category breakdown */}
+          <CategoryBudgetList
+            categories={summary.byCategory}
+            budget={budget.budget}
+            currency={summary.currency}
+          />
+        </div>
+
+        {/* Additional information */}
         <Card className="space-y-3">
           <div className="flex items-start gap-3">
             <Info
               className="mt-0.5 size-4 shrink-0 text-muted"
               aria-hidden="true"
             />
+
             <p className="text-sm text-muted">
               You get one email a month if you go over your budget.
             </p>
@@ -271,6 +294,7 @@ export function BudgetPage() {
                 className="mt-0.5 size-4 shrink-0 text-muted"
                 aria-hidden="true"
               />
+
               <p className="text-sm text-muted">
                 {summary.otherCurrencyCount} subscriptions in other
                 currencies are not included in these totals.

@@ -10,9 +10,27 @@ import '@fontsource-variable/playfair-display';
 import './index.css';
 
 import App from './App';
-import { ThemeProvider } from './app/ThemeProvider';
+import { ThemeProvider, useTheme } from './app/ThemeProvider';
 import { AuthProvider } from './context/AuthContext';
 import { queryClient } from './lib/queryClient';
+
+function AppToaster() {
+  const { resolved } = useTheme();
+
+  return (
+    <Toaster
+      theme={resolved}
+      position="top-right"
+      toastOptions={{
+        classNames: {
+          toast:
+            '!bg-surface !text-fg !border-line !shadow-card',
+          description: '!text-muted',
+        },
+      }}
+    />
+  );
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -21,7 +39,7 @@ createRoot(document.getElementById('root')!).render(
         <BrowserRouter>
           <AuthProvider>
             <App />
-            <Toaster richColors position="top-right" />
+            <AppToaster />
           </AuthProvider>
         </BrowserRouter>
       </ThemeProvider>

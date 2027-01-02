@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 
 import { lazy, Suspense, type ReactNode } from 'react';
-
 import { Link } from 'react-router-dom';
 
 import { BrandLogo } from '@/components/BrandLogo';
@@ -40,6 +39,12 @@ export interface OverviewLinks {
   trials: string;
 }
 
+interface OverviewViewProps {
+  data: OverviewData;
+  links: OverviewLinks;
+  preview?: boolean;
+}
+
 function StatCard({
   icon: Icon,
   label,
@@ -59,7 +64,6 @@ function StatCard({
           strokeWidth={1.75}
           aria-hidden
         />
-
         {label}
       </div>
 
@@ -308,10 +312,8 @@ function YourSubscriptions({
 export function OverviewView({
   data,
   links,
-}: {
-  data: OverviewData;
-  links: OverviewLinks;
-}) {
+  preview = false,
+}: OverviewViewProps) {
   const next = data.next;
 
   return (
@@ -390,18 +392,20 @@ export function OverviewView({
         </Card>
       </div>
 
-      {/* Upcoming payments and subscriptions */}
-      <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
-        <UpcomingPayments
-          data={data}
-          viewAll={links.calendar}
-        />
+      {/* Full dashboard only: upcoming payments and subscription tiles */}
+      {!preview && (
+        <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
+          <UpcomingPayments
+            data={data}
+            viewAll={links.calendar}
+          />
 
-        <YourSubscriptions
-          data={data}
-          viewAll={links.subscriptions}
-        />
-      </div>
+          <YourSubscriptions
+            data={data}
+            viewAll={links.subscriptions}
+          />
+        </div>
+      )}
     </>
   );
 }

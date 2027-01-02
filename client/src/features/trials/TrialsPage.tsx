@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 
 import { PageHeader } from '../../components/layout/PageHeader';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { Card } from '../../components/ui/Card';
+import { ErrorState } from '../../components/ui/States';
 import { Skeleton } from '../../components/ui/Skeleton';
 import type { Subscription } from '../../types/subscription';
 
@@ -90,15 +90,16 @@ export function TrialsPage() {
       <>
         {pageHeader}
 
-        <section className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, index) => (
-              <Skeleton
-                key={index}
-                className="h-72 rounded-2xl"
-              />
-            ))}
-          </div>
+        <section
+          aria-label="Loading trials"
+          className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+        >
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton
+              key={index}
+              className="h-72 rounded-2xl"
+            />
+          ))}
         </section>
       </>
     );
@@ -109,24 +110,11 @@ export function TrialsPage() {
       <>
         {pageHeader}
 
-        <Card>
-          <h3 className="font-semibold text-fg">
-            Couldn't load your trials
-          </h3>
-
-          <p className="mt-2 text-sm text-muted">
-            Something went wrong while fetching your free trials.
-            Please try again.
-          </p>
-
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            className="mt-4 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-hover"
-          >
-            Retry
-          </button>
-        </Card>
+        <ErrorState
+          title="Couldn't load your trials"
+          description="Something went wrong while fetching your free trials. Please try again."
+          onRetry={() => void refetch()}
+        />
       </>
     );
   }
@@ -149,9 +137,9 @@ export function TrialsPage() {
               </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {trials.map(({ sub, daysLeft }) => (
-                <div
+                <li
                   key={sub._id}
                   className="relative"
                 >
@@ -164,18 +152,21 @@ export function TrialsPage() {
 
                   {keepingId === sub._id && (
                     <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-bg/70 backdrop-blur-[2px]">
-                      <p className="rounded-lg bg-surface px-4 py-2 text-sm font-medium text-fg shadow">
+                      <p
+                        role="status"
+                        className="rounded-xl border border-line bg-surface px-4 py-2 text-sm font-medium text-fg shadow-card"
+                      >
                         Updating trial...
                       </p>
                     </div>
                   )}
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </>
         ) : (
           <TrialsEmptyState
-            onAddTrial={() => openAdd()}
+            onAddTrial={() => openAdd({ trial: true })}
           />
         )}
       </section>

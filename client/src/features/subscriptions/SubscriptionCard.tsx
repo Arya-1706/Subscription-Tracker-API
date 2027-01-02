@@ -47,9 +47,14 @@ export function SubscriptionCard({
   } = subscription;
 
   const daysLeft = daysUntil(renewalDate);
+  const isCanceled = status === 'canceled';
 
   return (
-    <Card className="space-y-4">
+    <Card
+      className={`space-y-4 rounded-2xl ${
+        isCanceled ? 'opacity-70' : ''
+      }`}
+    >
       <div className="flex items-center gap-3">
         <BrandLogo
           presetKey={presetKey}
@@ -81,7 +86,7 @@ export function SubscriptionCard({
             <button
               type="button"
               aria-label={`Actions for ${name}`}
-              className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               <MoreHorizontal className="size-5" />
             </button>
@@ -91,7 +96,7 @@ export function SubscriptionCard({
             <DropdownMenu.Content
               align="end"
               sideOffset={6}
-              className="z-50 min-w-40 rounded-xl border border-line bg-surface p-1 shadow-lg"
+              className="z-50 min-w-40 rounded-xl border border-line bg-surface p-1 shadow-card"
             >
               <DropdownMenu.Item
                 onSelect={() => onEdit(subscription)}
@@ -126,9 +131,9 @@ export function SubscriptionCard({
       </div>
 
       <div>
-        <p className="text-2xl font-bold text-fg">
+        <p className="text-2xl font-bold tracking-tight text-fg">
           {money(price, currency)}
-          <span className="ml-1 text-sm font-normal text-muted">
+          <span className="ml-1 text-sm font-normal tracking-normal text-muted">
             / {frequencyLabels[frequency]}
           </span>
         </p>
@@ -144,9 +149,7 @@ export function SubscriptionCard({
             className="text-sm font-medium text-fg"
             title={formatDate(renewalDate)}
           >
-            {status === 'canceled'
-              ? 'Canceled'
-              : relativeDays(daysLeft)}
+            {isCanceled ? 'Canceled' : relativeDays(daysLeft)}
           </p>
         </div>
 

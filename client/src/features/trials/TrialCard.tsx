@@ -12,7 +12,6 @@ import { Button } from '../../components/ui/Button';
 import {
   formatDate,
   money,
-  relativeDays,
 } from '../../lib/format';
 
 import type { Subscription } from '../../types/subscription';
@@ -49,16 +48,17 @@ export function TrialCard({
 
   const countdown =
     daysLeft < 0
-      ? `Ended ${relativeDays(daysLeft)}`
+      ? 'Trial ended'
       : daysLeft === 0
         ? 'Ends today'
         : daysLeft === 1
           ? 'Ends tomorrow'
-          : `${daysLeft} days left`;
+          : `${daysLeft} days`;
 
   return (
-    <Card className="flex flex-col gap-5">
-      <div className="flex items-start gap-3">
+    <Card className="flex h-full flex-col gap-5">
+      {/* Service identity */}
+      <div className="flex items-center gap-3">
         <BrandLogo
           presetKey={subscription.presetKey}
           name={subscription.name}
@@ -66,7 +66,10 @@ export function TrialCard({
         />
 
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold text-fg">
+          <h3
+            title={subscription.name}
+            className="truncate font-semibold text-fg"
+          >
             {subscription.name}
           </h3>
 
@@ -88,14 +91,13 @@ export function TrialCard({
         )}
       </div>
 
+      {/* Countdown */}
       <div>
-        <p className="text-sm text-muted">Trial ends</p>
+        <p className="text-sm text-muted">
+          Trial ends
+        </p>
 
-        <p
-          className={`mt-1 text-2xl font-bold ${
-            isSoon ? 'text-warning' : 'text-fg'
-          }`}
-        >
+        <p className="mt-1 text-3xl font-bold tracking-tight text-fg">
           {countdown}
         </p>
 
@@ -106,8 +108,9 @@ export function TrialCard({
         )}
       </div>
 
+      {/* Upcoming charge */}
       <div className="rounded-xl bg-surface-2 p-4">
-        <p className="text-xs text-muted">
+        <p className="text-sm text-muted">
           After your free trial
         </p>
 
@@ -120,6 +123,7 @@ export function TrialCard({
         </p>
       </div>
 
+      {/* Actions */}
       <div className="mt-auto grid grid-cols-1 gap-2 sm:grid-cols-2">
         <Button
           className="w-full"
@@ -135,6 +139,7 @@ export function TrialCard({
           onClick={() => onCancel(subscription)}
         >
           <X className="mr-2 size-4 shrink-0" />
+
           <span className="text-center leading-tight">
             Cancel before I'm charged
           </span>

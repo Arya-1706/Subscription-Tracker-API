@@ -12,14 +12,14 @@ export function TrialsEmptyState({
 }: TrialsEmptyStateProps) {
   return (
     <Card className="flex flex-col items-center px-6 py-12 text-center">
-      <div className="flex size-14 items-center justify-center rounded-2xl bg-brand/10 text-brand">
+      <div className="flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
         <CalendarCheck
           className="size-7"
           aria-hidden="true"
         />
       </div>
 
-      <h3 className="mt-5 text-lg font-semibold text-fg">
+      <h3 className="mt-5 font-display text-xl text-fg">
         No active free trials
       </h3>
 
@@ -32,7 +32,7 @@ export function TrialsEmptyState({
         className="mt-6"
         onClick={onAddTrial}
       >
-        <Plus className="mr-2 size-4" />
+        <Plus className="mr-2 size-4 shrink-0" />
         Add a free trial
       </Button>
     </Card>

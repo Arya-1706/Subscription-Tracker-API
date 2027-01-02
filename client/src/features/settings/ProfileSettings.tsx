@@ -3,6 +3,7 @@ import { UserRound, Save } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Card } from '@/components/ui/Card';
+import { Skeleton } from '@/components/ui/Skeleton';
 import {
   useProfile,
   useSubscriptionActions,
@@ -45,7 +46,11 @@ export function ProfileSettings() {
   if (isLoading) {
     return (
       <Card>
-        <p className="text-sm text-muted">Loading profile...</p>
+        <div className="space-y-4">
+          <Skeleton className="h-7 w-36" />
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-11 w-full" />
+        </div>
       </Card>
     );
   }
@@ -53,7 +58,7 @@ export function ProfileSettings() {
   if (isError || !user) {
     return (
       <Card>
-        <p className="text-sm text-danger">
+        <p className="text-sm text-danger" role="alert">
           Couldn't load your profile. Please try again.
         </p>
       </Card>
@@ -71,7 +76,9 @@ export function ProfileSettings() {
         </div>
 
         <div>
-          <h3 className="font-semibold text-fg">Profile</h3>
+          <h3 className="font-display text-lg text-fg">
+            Profile
+          </h3>
           <p className="text-sm text-muted">
             Manage your personal information.
           </p>
@@ -79,10 +86,10 @@ export function ProfileSettings() {
       </div>
 
       <form onSubmit={saveProfile} className="mt-5 space-y-4">
-        <div>
+        <div className="space-y-2">
           <label
             htmlFor="profile-name"
-            className="mb-1.5 block text-sm font-medium text-fg"
+            className="block text-sm font-medium text-fg"
           >
             Full name
           </label>
@@ -94,15 +101,15 @@ export function ProfileSettings() {
             onChange={(event) => setNameDraft(event.target.value)}
             maxLength={100}
             autoComplete="name"
-            className="w-full rounded-xl border border-line bg-bg px-4 py-3 text-fg outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+            className="h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm text-fg outline-none transition placeholder:text-muted focus-visible:ring-2 focus-visible:ring-ring"
             placeholder="Enter your name"
           />
         </div>
 
-        <div>
+        <div className="space-y-2">
           <label
             htmlFor="profile-email"
-            className="mb-1.5 block text-sm font-medium text-fg"
+            className="block text-sm font-medium text-fg"
           >
             Email address
           </label>
@@ -112,10 +119,10 @@ export function ProfileSettings() {
             type="email"
             value={user.email}
             readOnly
-            className="w-full cursor-not-allowed rounded-xl border border-line bg-surface-2 px-4 py-3 text-muted outline-none"
+            className="h-11 w-full cursor-not-allowed rounded-xl border border-line bg-surface-2 px-3 text-sm text-muted outline-none"
           />
 
-          <p className="mt-1.5 text-xs text-muted">
+          <p className="text-xs text-muted">
             Your email address cannot be changed here.
           </p>
         </div>
@@ -132,7 +139,7 @@ export function ProfileSettings() {
             updateProfile.isPending ||
             name.trim() === user.name
           }
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-on-primary transition hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Save className="size-4" aria-hidden="true" />
           {updateProfile.isPending ? 'Saving...' : 'Save changes'}
