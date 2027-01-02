@@ -169,10 +169,23 @@ export function PrivacyPage() {
               policies.
             </p>
           </section>
+          <section>
+            <h2 className="text-xl font-semibold">
+              8. Third-Party Brands and Trademarks
+            </h2>
+
+            <p className="mt-3 leading-7 text-muted">
+              Tallyo is an independent subscription management tool. All third-party
+              product names, logos and trademarks displayed in the application belong
+              to their respective owners. Their use is for identification purposes
+              only and does not imply any endorsement, sponsorship or affiliation
+              with Tallyo.
+            </p>
+          </section>
 
           <section>
             <h2 className="text-xl font-semibold">
-              8. Changes to This Policy
+              9. Changes to This Policy
             </h2>
 
             <p className="mt-3 leading-7 text-muted">

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
+import { BrandLogo } from '../../components/BrandLogo';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Modal } from '../../components/ui/Modal';
@@ -234,12 +235,11 @@ export function SubscriptionPage() {
                         onClick={() => openAdd(preset)}
                         className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-sm font-medium text-fg transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="flex size-6 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary"
-                        >
-                          {preset.name.charAt(0).toUpperCase()}
-                        </span>
+                        <BrandLogo
+                          presetKey={preset.key}
+                          name={preset.name}
+                          size={24}
+                        />
                         {preset.name}
                       </button>
                     ))}

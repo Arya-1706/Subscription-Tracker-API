@@ -51,6 +51,11 @@ export function Footer() {
         <p className="text-xs text-muted">
           © {new Date().getFullYear()} Tallyo. All rights reserved.
         </p>
+        <p className="mt-3 max-w-3xl text-xs leading-5 text-muted">
+          Tallyo is an independent subscription management tool. All third-party
+          product names, logos and trademarks belong to their respective owners.
+          Their use does not imply endorsement or affiliation.
+        </p>
       </div>
     </footer>
   );

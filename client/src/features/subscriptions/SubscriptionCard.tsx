@@ -3,6 +3,7 @@ import { MoreHorizontal, Pencil, Ban, Trash2 } from 'lucide-react';
 
 import type { Subscription } from '../../types/subscription';
 
+import { BrandLogo } from '../../components/BrandLogo';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 
@@ -42,6 +43,7 @@ export function SubscriptionCard({
     status,
     isTrial,
     renewalDate,
+    presetKey,
   } = subscription;
 
   const daysLeft = daysUntil(renewalDate);
@@ -49,12 +51,11 @@ export function SubscriptionCard({
   return (
     <Card className="space-y-4">
       <div className="flex items-center gap-3">
-        <div
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-lg font-bold text-brand"
-          aria-hidden="true"
-        >
-          {name.charAt(0).toUpperCase()}
-        </div>
+        <BrandLogo
+          presetKey={presetKey}
+          name={name}
+          size={40}
+        />
 
         <div className="min-w-0 flex-1">
           <h3

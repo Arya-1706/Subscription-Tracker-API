@@ -1,52 +1,42 @@
-import { Dumbbell, Newspaper, type LucideIcon } from 'lucide-react';
+import {
+  Dumbbell,
+  Newspaper,
+  BrainCircuit,
+  Video,
+  Palette,
+  BriefcaseBusiness,
+  Gamepad2,
+  MonitorSmartphone,
+  type LucideIcon,
+} from 'lucide-react';
 
-import { useResolvedTheme } from '@/app/ThemeScope';
 import { BRANDS } from '@/lib/brands.generated';
 import { cn } from '@/lib/cn';
 
 const GENERIC: Record<string, LucideIcon> = {
   gym: Dumbbell,
   news: Newspaper,
+  prime: Video,
+  hotstar: Video,
+  chatgpt: BrainCircuit,
+  canva: Palette,
+  office: MonitorSmartphone,
+  linkedin: BriefcaseBusiness,
+  gamepass: Gamepad2,
 };
 
-const TILE = {
-  light: '#fff9f7',
-  dark: '#4a2b2e',
-} as const;
-
-const channel = (value: number) => {
-  const c = value / 255;
-  return c <= 0.03928
-    ? c / 12.92
-    : ((c + 0.055) / 1.055) ** 2.4;
+// Consistent accent colours for services without generated SVG logos.
+const GENERIC_COLORS: Record<string, string> = {
+  gym: '#E07A3F',
+  news: '#64748B',
+  prime: '#00A8E0',
+  hotstar: '#7B2FF7',
+  chatgpt: '#10A37F',
+  canva: '#00C4CC',
+  office: '#D83B01',
+  linkedin: '#0A66C2',
+  gamepass: '#107C10',
 };
-
-function luminance(hex: string) {
-  const value = hex.replace('#', '');
-
-  const [r, g, b] = [0, 2, 4].map((index) =>
-    channel(parseInt(value.slice(index, index + 2), 16)),
-  ) as [number, number, number];
-
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-const contrast = (first: string, second: string) => {
-  const [high, low] = [
-    luminance(first),
-    luminance(second),
-  ].sort((a, b) => b - a) as [number, number];
-
-  return (high + 0.05) / (low + 0.05);
-};
-
-export const brandColor = (
-  hex: string,
-  theme: 'light' | 'dark',
-) =>
-  contrast(`#${hex}`, TILE[theme]) >= 3
-    ? `#${hex}`
-    : 'var(--fg)';
 
 interface BrandLogoProps {
   presetKey?: string;
@@ -63,8 +53,6 @@ export function BrandLogo({
   bare = false,
   className,
 }: BrandLogoProps) {
-  const theme = useResolvedTheme();
-
   const brand = presetKey ? BRANDS[presetKey] : undefined;
   const Generic = presetKey ? GENERIC[presetKey] : undefined;
 
@@ -85,7 +73,7 @@ export function BrandLogo({
           viewBox="0 0 24 24"
           width={inner}
           height={inner}
-          fill={brandColor(brand.hex, theme)}
+          fill={`#${brand.hex}`}
         >
           <path d={brand.path} />
         </svg>
@@ -94,6 +82,9 @@ export function BrandLogo({
           width={inner}
           height={inner}
           strokeWidth={1.75}
+          style={{
+            color: GENERIC_COLORS[presetKey ?? ''] ?? 'var(--fg)',
+          }}
         />
       ) : (
         <span

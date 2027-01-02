@@ -27,6 +27,7 @@ function make(
 
   const subscription: Subscription = {
     _id: `demo-${id}`,
+    presetKey: id,
     name,
     price,
     currency: 'INR',

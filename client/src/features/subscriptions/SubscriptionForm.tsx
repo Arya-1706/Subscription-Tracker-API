@@ -100,6 +100,12 @@ export function SubscriptionForm({
   }, [subscription, preset, settings.currency, reset, setFocus]);
 
   function selectPreset(key: string) {
+    // Selecting "Choose a service" clears the preset identity.
+    if (!key) {
+      setValue('presetKey', '', { shouldDirty: true });
+      return;
+    }
+
     const selected = PRESETS.find((item) => item.key === key);
 
     if (!selected) return;
@@ -176,7 +182,7 @@ export function SubscriptionForm({
       {!isEditing && (
         <div className="space-y-2">
           <label className="text-sm font-medium">
-            Quick add
+            Quick add a service
           </label>
 
           <select
@@ -184,11 +190,13 @@ export function SubscriptionForm({
             value={watch('presetKey') ?? ''}
             onChange={(event) => selectPreset(event.target.value)}
           >
-            <option value="">Choose a preset</option>
+            <option value="">
+              Choose a service
+            </option>
 
-            {PRESETS.map((item) => (
-              <option key={item.key} value={item.key}>
-                {item.name}
+            {PRESETS.map((preset) => (
+              <option key={preset.key} value={preset.key}>
+                {preset.name}
               </option>
             ))}
           </select>
@@ -242,8 +250,17 @@ export function SubscriptionForm({
 
           <select {...register('currency')} className={inputClass}>
             {[
-              'INR', 'USD', 'EUR', 'GBP', 'JPY',
-              'AUD', 'CAD', 'CHF', 'CNY', 'SEK', 'NZD',
+              'INR',
+              'USD',
+              'EUR',
+              'GBP',
+              'JPY',
+              'AUD',
+              'CAD',
+              'CHF',
+              'CNY',
+              'SEK',
+              'NZD',
             ].map((currency) => (
               <option key={currency} value={currency}>
                 {currency}
@@ -288,10 +305,12 @@ export function SubscriptionForm({
         </label>
 
         <select {...register('paymentMethod')} className={inputClass}>
-          <option value="">Select payment method</option>
+          <option value="" disabled>
+            Choose a payment method
+          </option>
           <option value="credit card">Credit card</option>
           <option value="debit card">Debit card</option>
-          <option value="paypal">PayPal</option>
+          <option value="upi">UPI</option>
           <option value="bank transfer">Bank transfer</option>
           <option value="other">Other</option>
         </select>

@@ -4,6 +4,7 @@ import {
   X,
 } from 'lucide-react';
 
+import { BrandLogo } from '../../components/BrandLogo';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
@@ -58,9 +59,11 @@ export function TrialCard({
   return (
     <Card className="flex flex-col gap-5">
       <div className="flex items-start gap-3">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-lg font-bold text-brand">
-          {subscription.name.charAt(0).toUpperCase()}
-        </div>
+        <BrandLogo
+          presetKey={subscription.presetKey}
+          name={subscription.name}
+          size={40}
+        />
 
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-semibold text-fg">
